@@ -34,7 +34,7 @@ jobs:
         uses: sbwml/openwrt-gh-action-sdk@go1.26
         env:
           FEEDNAME: packages_ci
-          PACKAGES: luci-app-caddy
+          PACKAGES: caddy luci-app-caddy
           NO_REFRESH_CHECK: true
 
       - name: Create compress files
