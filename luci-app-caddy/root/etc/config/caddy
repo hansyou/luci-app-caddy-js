@@ -1,6 +1,6 @@
 config caddy
 	option 'enabled' '0'
-	option cmd '默认'
+	option cmd 'default'
 	option 'port' '12311'
 	option 'webdav' '0'
 	option 'filezip' '0'

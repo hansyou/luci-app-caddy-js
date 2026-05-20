@@ -6,7 +6,7 @@ PROG="$(uci -q get caddy.@caddy[0].bin_dir)"
 
 get_config() {
 	config_get_bool enabled $1 enabled 0
-	config_get cmd $1 cmd "默认"
+	config_get cmd $1 cmd "default"
 	config_get_bool webdav $1 webdav 0
 	config_get port $1 port 12311
 	config_get webdav_port $1 webdav_port 12322
@@ -70,7 +70,7 @@ start_service() {
 	      exit 1
 	   fi
 	fi
-  if [ "$cmd" = "默认" ] ;then
+  if [ "$cmd" = "default" ] ;then
 	mkdir -p $data_dir 
 	if [ "$log" -eq 1 ] ;then
 	   

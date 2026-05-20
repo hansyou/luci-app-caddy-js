@@ -1,60 +1,114 @@
 # luci-app-caddy
-<p align="center">
-    <img alt="GitHub Created At" src="https://img.shields.io/github/created-at/lmq8267/luci-app-caddy?logo=github&label=%E5%88%9B%E5%BB%BA%E6%97%A5%E6%9C%9F">
-<a href="https://hits.seeyoufarm.com"><img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2Flmq8267%2Fluci-app-caddy&count_bg=%2395C10D&title_bg=%23555555&icon=github.svg&icon_color=%238DC409&title=%E8%AE%BF%E9%97%AE%E6%95%B0&edge_flat=false"/></a>
-<a href="https://github.com/lmq8267/luci-app-caddy/releases"><img src="https://img.shields.io/github/downloads/lmq8267/luci-app-caddy/total?logo=github&label=%E4%B8%8B%E8%BD%BD%E9%87%8F"></a>
-<a href="https://github.com/lmq8267/luci-app-caddy/graphs/contributors"><img src="https://img.shields.io/github/contributors-anon/lmq8267/luci-app-caddy?logo=github&label=%E8%B4%A1%E7%8C%AE%E8%80%85"></a>
-<a href="https://github.com/lmq8267/luci-app-caddy/releases/"><img src="https://img.shields.io/github/release/lmq8267/luci-app-caddy?logo=github&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC"></a>
-<a href="https://github.com/lmq8267/luci-app-caddy/issues"><img src="https://img.shields.io/github/issues-raw/lmq8267/luci-app-caddy?logo=github&label=%E9%97%AE%E9%A2%98"></a>
-<a href="https://github.com/lmq8267/luci-app-caddy/discussions"><img src="https://img.shields.io/github/discussions/lmq8267/luci-app-caddy?logo=github&label=%E8%AE%A8%E8%AE%BA"></a>
-<a href="GitHub repo size"><img src="https://img.shields.io/github/repo-size/lmq8267/luci-app-caddy?logo=github&label=%E4%BB%93%E5%BA%93%E5%A4%A7%E5%B0%8F"></a>
-<a href="https://github.com/lmq8267/luci-app-caddy/actions?query=workflow%3ABuild"><img src="https://img.shields.io/github/actions/workflow/status/lmq8267/luci-app-caddy/build.yml?branch=main&logo=github&label=%E6%9E%84%E5%BB%BA%E7%8A%B6%E6%80%81" alt="Build status"></a>
 
-项目地址：https://github.com/caddyserver/caddy
+[OpenWrt LuCI](https://github.com/openwrt/luci) 插件，用于通过 Web 界面管理 [Caddy Web Server](https://caddyserver.com/)。
 
-没有添加caddy二进制程序，需要下载或编译对应cpu架构的二进制程序手动上传至路由器，然后填写对应的程序路径。
-caddy的大概 [命令参数](https://github.com/lmq8267/caddy/blob/main/README_caddy.md)
-```shell
-#查看添加了哪些插件命令
-caddy list-modules -s
+本项目为 [lmq8267/luci-app-caddy](https://github.com/lmq8267/luci-app-caddy) 的 **JS 重构版本**，将原有的 Lua/CBI 架构迁移为现代 LuCI JS 架构。
+
+## 特性
+
+- **文件服务器**：提供基于 Web 的文件浏览和访问功能
+- **WebDAV 支持**：可选启用 WebDAV 服务
+- **认证功能**：支持为文件服务器和 WebDAV 分别配置账号密码
+- **日志查看**：实时日志查看，支持暂停刷新和清空
+- **状态监控**：显示 Caddy 运行状态、运行时长、CPU/内存占用、版本信息
+- **配置验证**：可验证 Caddyfile 配置文件是否正确
+- **防火墙集成**：自动配置 WAN 口访问规则
+- **多语言支持**：简体中文、繁体中文、韩语、日语
+
+## 架构对比
+
+| 特性 | 原版 (Lua/CBI) | 本版 (JS) |
+|------|---------------|-----------|
+| 控制器 | `luasrc/controller/caddy.lua` | `root/usr/share/luci/menu.d/luci-app-caddy.json` |
+| 视图 | `luasrc/model/cbi/caddy/*.lua` | `htdocs/luci-static/resources/view/caddy/basic.js` |
+| 模板 | `luasrc/view/caddy/*.htm` | JS 中 `E()` 函数动态生成 |
+| RPC | Lua controller 中的 `call()` | `root/usr/share/rpcd/ucode/luci.caddy` (Ucode) |
+| ACL | 无 | `root/usr/share/rpcd/acl.d/luci-app-caddy.json` |
+
+## 项目结构
+
 ```
-------------------------------------------------------
-编译的大概步骤：抄自网上的方法, 也有我编译好的二进制文件[caddy](https://github.com/lmq8267/caddy/releases)文件服务器支持照片音视频预览播放 支持markdown[UI预览效果图](https://github.com/lmq8267/caddy/tree/main#ui%E9%A2%84%E8%A7%88)  
-还有OpenWrt的[github.com/fuqiang03/openwrt-caddy](https://github.com/fuqiang03/openwrt-caddy)Makefile
-```shell
-apt update
-apt install xcaddy git libnss3 upx-ucl
+luci-app-caddy/
+├── Makefile
+├── htdocs/
+│   └── luci-static/
+│       └── resources/
+│           └── view/
+│               └── caddy/
+│                   ├── basic.js          # 主设置页面
+│                   └── logs.js           # 日志查看页面
+├── po/
+│   ├── templates/
+│   │   └── caddy.pot                     # 翻译模板
+│   ├── zh_Hans/
+│   │   └── caddy.po                      # 简体中文
+│   ├── zh_Hant/
+│   │   └── caddy.po                      # 繁体中文
+│   ├── ko/
+│   │   └── caddy.po                      # 韩语
+│   └── ja/
+│       └── caddy.po                      # 日语
+└── root/
+    ├── etc/
+    │   ├── config/caddy                  # UCI 默认配置
+    │   ├── caddy/Caddyfile               # Caddy 配置文件模板
+    │   ├── init.d/caddy                  # 服务启停脚本
+    │   └── uci-defaults/luci-caddy       # 首次安装初始化脚本
+    └── usr/share/
+        ├── luci/
+        │   └── menu.d/
+        │       └── luci-app-caddy.json   # LuCI 菜单定义
+        └── rpcd/
+            ├── acl.d/
+            │   └── luci-app-caddy.json   # ACL 权限定义
+            └── ucode/
+                └── luci.caddy            # Ubus RPC 接口
 ```
 
-不能安装xcaddy的可以
-```shell
-go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+## 编译
+
+```bash
+# 克隆 OpenWrt SDK
+git clone https://github.com/openwrt/openwrt.git
+cd openwrt
+
+# 更新 feeds
+./scripts/feeds update -a
+./scripts/feeds install -a
+
+# 将本项目放入 package 目录
+git clone https://github.com/MomoFlora/luci-app-caddy.git package/luci-app-caddy
+
+# 配置编译选项
+make menuconfig
+# LuCI -> 3. Applications -> 选择 luci-app-caddy
+
+# 编译
+make package/luci-app-caddy/compile V=s
 ```
 
-```shell
-#下载安装go
-wget https://go.dev/dl/go1.21.6.linux-amd64.tar.gz
-rm -rf /usr/local/go && tar -C /usr/local -xzf go1.21.6.linux-amd64.tar.gz
-export PATH=$PATH:/usr/local/go/bin
+## 安装
 
-#编译  需要什么插件自行添加了 以下只添加了caddy-webdav和caddy-cgi
-GOOS=linux GOARCH=mipsle GOMIPS=softfloat ~/go/bin/xcaddy build \
-    --with github.com/mholt/caddy-webdav \
-    --with github.com/aksdb/caddy-cgi/v2 
+```bash
+# 上传 ipk 到路由器后安装
+opkg install luci-app-caddy_*.ipk
 
-#编译出来可能体积很大 可以使用upx压缩一下
-upx --lzma --best caddy
+# 重启 LuCI
+/etc/init.d/uhttpd restart
+# 或
+/etc/init.d/rpcd restart
 ```
 
---------------------------------------------------------
-### UI预览 ###
-我只是用来做文件服务器，所以也就一般配置
-![](./Image/普通启动.png)
+## 使用
 
-其他功能可以自行修改编辑配置文件
-![](./Image/自定义启动.png)
+安装完成后，在 LuCI 界面导航至 **服务 > Caddy** 即可访问管理页面。
 
-![QQ截图20240131092630](https://github.com/lmq8267/luci-app-caddy/assets/119713693/05742312-7b0f-4a71-bbc2-83fdafb96df4)
-![QQ截图20240131092717](https://github.com/lmq8267/luci-app-caddy/assets/119713693/60c57424-1a5b-4e99-9517-4fd663e13d5c)
+## 许可证
 
+[Apache License 2.0](LICENSE)
 
+## 致谢
+
+- [lmq8267/luci-app-caddy](https://github.com/lmq8267/luci-app-caddy) - 原版 Lua/CBI 实现
+- [caddyserver/caddy](https://github.com/caddyserver/caddy) - Caddy Web Server
+- [sbwml/luci-app-mosdns](https://github.com/sbwml/luci-app-mosdns) - JS 版 LuCI 插件参考
