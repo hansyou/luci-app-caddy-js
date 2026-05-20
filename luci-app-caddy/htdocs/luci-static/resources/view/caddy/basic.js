@@ -124,7 +124,8 @@ return view.extend({
 			]);
 		};
 
-		s = m.section(form.NamedSection, 'cfg01', 'caddy');
+		s = m.section(form.TypedSection, 'caddy');
+		s.anonymous = true;
 
 		s.tab('basic', _('Basic Options'));
 		s.tab('advanced', _('Advanced Options'));
@@ -150,7 +151,7 @@ return view.extend({
 		o = s.taboption('basic', form.Value, 'port', _('Port'));
 		o.datatype = 'and(port,min(1))';
 		o.default = '12311';
-		o.depends('cmd', 'custom');
+		o.depends('cmd', 'default');
 
 		o = s.taboption('basic', form.Flag, 'file_pass', _('Enable Authentication'));
 		o.default = o.disabled;
