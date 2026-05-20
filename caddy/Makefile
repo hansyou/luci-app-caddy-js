@@ -1,47 +1,59 @@
+#
+# This is free software, licensed under the GNU General Public License v3.
+# See /LICENSE for more information.
+#
+
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=caddy
 PKG_VERSION:=2.11.3
 PKG_RELEASE:=1
 
-PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_URL:=https://github.com/caddyserver/caddy.git
+PKG_SOURCE_DATE:=2026-03-31
+PKG_SOURCE_VERSION:=4f504588669e28373f455b694539475ffe4d2926
+PKG_MIRROR_HASH:=54ac4d376eea742f1fdf5d1607fae1cb8ee5c2a36ea492ee22a2a9bf849f7a99
+
+PKG_LICENSE:=GPL-3.0-or-later
+PKG_LICENSE_FILES:=LICENSE
+
+PKG_BUILD_DEPENDS:=golang/host upx/host
+PKG_BUILD_PARALLEL:=1
+PKG_USE_MIPS16:=0
+PKG_BUILD_FLAGS:=no-mips16
+
+GO_PKG:=github.com/caddyserver/caddy/v2/cmd
+GO_PKG_BUILD_PKG:=$(GO_PKG)/caddy
+GO_PKG_LDFLAGS:=-s -w
+GO_PKG_LDFLAGS_X:=github.com/caddyserver/caddy/v2.CustomVersion=v$(PKG_VERSION)
 
 include $(INCLUDE_DIR)/package.mk
+include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk
 
-define Package/caddy
+define Package/$(PKG_NAME)
+  TITLE:=Caddy is an open source web server
+  URL:=https://caddyserver.com
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
-  TITLE:=Fast, multi-platform web server with automatic HTTPS
-  URL:=https://caddyserver.com
+  DEPENDS:=$(GO_ARCH_DEPENDS) +libpthread
 endef
 
-define Download/caddy-amd64
-  FILE:=caddy-amd64-upx
-  URL_FILE:=caddy-amd64-upx
-  URL:=https://github.com/lmq8267/caddy/releases/download/v$(PKG_VERSION)
-  HASH:=skip
+define Package/$(PKG_NAME)/description
+Caddy is an extensible server platform that uses TLS by default.
 endef
 
-define Download/caddy-arm64
-  FILE:=caddy-arm-upx
-  URL_FILE:=caddy-arm-upx
-  URL:=https://github.com/lmq8267/caddy/releases/download/v$(PKG_VERSION)
-  HASH:=skip
-endef
-
-define Build/Prepare
-	$(call Download/caddy-amd64)
-	$(call Download/caddy-arm64)
+define Build/Compile
+	$(call GoPackage/Build/Compile)
+	$(STAGING_DIR_HOST)/bin/upx --lzma --best $(GO_PKG_BUILD_BIN_DIR)/caddy
 endef
 
 define Package/caddy/install
-	$(INSTALL_DIR) $(1)/usr/bin
-ifeq ($(ARCH),x86_64)
-	$(INSTALL_BIN) $(DL_DIR)/caddy-amd64-upx $(1)/usr/bin/caddy
-else ifeq ($(ARCH),aarch64)
-	$(INSTALL_BIN) $(DL_DIR)/caddy-arm-upx $(1)/usr/bin/caddy
-endif
+	$(call GoPackage/Package/Install/Bin,$(PKG_INSTALL_DIR))
+	$(INSTALL_DIR) $(1)/usr/bin/
+	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/caddy $(1)/usr/bin/caddy
 endef
 
-$(eval $(call BuildPackage,caddy))
+$(eval $(call GoBinPackage,$(PKG_NAME)))
+$(eval $(call BuildPackage,$(PKG_NAME)))
