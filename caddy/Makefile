@@ -18,7 +18,7 @@ PKG_MIRROR_HASH:=54ac4d376eea742f1fdf5d1607fae1cb8ee5c2a36ea492ee22a2a9bf849f7a9
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=golang/host upx/host
+PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_USE_MIPS16:=0
 PKG_BUILD_FLAGS:=no-mips16
@@ -42,11 +42,6 @@ endef
 
 define Package/$(PKG_NAME)/description
 Caddy is an extensible server platform that uses TLS by default.
-endef
-
-define Build/Compile
-	$(call GoPackage/Build/Compile)
-	$(STAGING_DIR_HOST)/bin/upx --lzma --best $(GO_PKG_BUILD_BIN_DIR)/caddy
 endef
 
 define Package/caddy/install
