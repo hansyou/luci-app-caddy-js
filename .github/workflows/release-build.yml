@@ -1,0 +1,55 @@
+name: Build Packages
+
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}-${{ matrix.tag }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - x86_64
+        tag:
+          - openwrt-24.10
+          - openwrt-25.12
+
+    steps:
+      - uses: actions/checkout@main
+        with:
+          fetch-depth: 0
+
+      - name: Build preparation
+        run: |
+          echo "SKIP_BUILD=0" >> $GITHUB_ENV
+          echo "EFFECTIVE_ARCH=${{ matrix.arch }}" >> $GITHUB_ENV
+          echo "ARCH=${{ matrix.arch }}-${{ matrix.tag }}" >> $GITHUB_ENV
+
+      - name: Build Packages
+        if: ${{ env.SKIP_BUILD == '0' }}
+        uses: sbwml/openwrt-gh-action-sdk@go1.26
+        env:
+          FEEDNAME: packages_ci
+          PACKAGES: luci-app-caddy
+          NO_REFRESH_CHECK: true
+
+      - name: Create compress files
+        if: ${{ env.SKIP_BUILD == '0' }}
+        continue-on-error: true
+        run: |
+          tar -zcvf ${{ env.ARCH }}.tar.gz -C bin/packages/${{ env.EFFECTIVE_ARCH }}/ packages_ci
+
+      - name: Upload packages
+        if: ${{ env.SKIP_BUILD == '0' }}
+        uses: ncipollo/release-action@main
+        with:
+          name: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          allowUpdates: true
+          replacesArtifacts: true
+          prerelease: false
+          artifacts: "${{ env.ARCH }}.tar.gz"
