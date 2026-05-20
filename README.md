@@ -28,41 +28,44 @@
 ## 项目结构
 
 ```
-luci-app-caddy/
-├── Makefile
-├── htdocs/
-│   └── luci-static/
-│       └── resources/
-│           └── view/
-│               └── caddy/
-│                   ├── basic.js          # 主设置页面
-│                   └── logs.js           # 日志查看页面
-├── po/
-│   ├── templates/
-│   │   └── caddy.pot                     # 翻译模板
-│   ├── zh_Hans/
-│   │   └── caddy.po                      # 简体中文
-│   ├── zh_Hant/
-│   │   └── caddy.po                      # 繁体中文
-│   ├── ko/
-│   │   └── caddy.po                      # 韩语
-│   └── ja/
-│       └── caddy.po                      # 日语
-└── root/
-    ├── etc/
-    │   ├── config/caddy                  # UCI 默认配置
-    │   ├── caddy/Caddyfile               # Caddy 配置文件模板
-    │   ├── init.d/caddy                  # 服务启停脚本
-    │   └── uci-defaults/luci-caddy       # 首次安装初始化脚本
-    └── usr/share/
-        ├── luci/
-        │   └── menu.d/
-        │       └── luci-app-caddy.json   # LuCI 菜单定义
-        └── rpcd/
-            ├── acl.d/
-            │   └── luci-app-caddy.json   # ACL 权限定义
-            └── ucode/
-                └── luci.caddy            # Ubus RPC 接口
+├── caddy/                         # Caddy 二进制包（预编译下载）
+│   └── Makefile
+├── luci-app-caddy/                # LuCI Web 管理界面
+│   ├── Makefile
+│   ├── htdocs/
+│   │   └── luci-static/
+│   │       └── resources/
+│   │           └── view/
+│   │               └── caddy/
+│   │                   ├── basic.js          # 主设置页面
+│   │                   └── logs.js           # 日志查看页面
+│   ├── po/
+│   │   ├── templates/
+│   │   │   └── caddy.pot                     # 翻译模板
+│   │   ├── zh_Hans/
+│   │   │   └── caddy.po                      # 简体中文
+│   │   ├── zh_Hant/
+│   │   │   └── caddy.po                      # 繁体中文
+│   │   ├── ko/
+│   │   │   └── caddy.po                      # 韩语
+│   │   └── ja/
+│   │       └── caddy.po                      # 日语
+│   └── root/
+│       ├── etc/
+│       │   ├── config/caddy                  # UCI 默认配置
+│       │   ├── caddy/Caddyfile               # Caddy 配置文件模板
+│       │   ├── init.d/caddy                  # 服务启停脚本
+│       │   └── uci-defaults/luci-caddy       # 首次安装初始化脚本
+│       └── usr/share/
+│           ├── luci/
+│           │   └── menu.d/
+│           │       └── luci-app-caddy.json   # LuCI 菜单定义
+│           └── rpcd/
+│               ├── acl.d/
+│               │   └── luci-app-caddy.json   # ACL 权限定义
+│               └── ucode/
+│                   └── luci.caddy            # Ubus RPC 接口
+└── README.md
 ```
 
 ## 编译
@@ -81,9 +84,11 @@ git clone https://github.com/MomoFlora/luci-app-caddy.git package/luci-app-caddy
 
 # 配置编译选项
 make menuconfig
+# Network -> Web Servers/Proxies -> 选择 caddy
 # LuCI -> 3. Applications -> 选择 luci-app-caddy
 
 # 编译
+make package/caddy/compile V=s
 make package/luci-app-caddy/compile V=s
 ```
 
@@ -91,6 +96,7 @@ make package/luci-app-caddy/compile V=s
 
 ```bash
 # 上传 ipk 到路由器后安装
+opkg install caddy_*.ipk
 opkg install luci-app-caddy_*.ipk
 
 # 重启 LuCI
