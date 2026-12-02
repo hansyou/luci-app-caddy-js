@@ -1,74 +1,110 @@
-# luci-app-caddy
+# luci-app-caddy-js
 
-[OpenWrt LuCI](https://github.com/openwrt/luci) 插件，用于通过 Web 界面管理 [Caddy Web Server](https://caddyserver.com/)。
+[OpenWrt LuCI](https://github.com/openwrt/luci) 插件，用于通过 Web 界面管理 [Caddy Web Server](https://caddyserver.com/)：反向代理、静态站点、自动 HTTPS、一键升级官方二进制。
 
-本项目为 [lmq8267/luci-app-caddy](https://github.com/lmq8267/luci-app-caddy) 的 **JS 重构版本**，将原有的 Lua/CBI 架构迁移为现代 LuCI JS 架构。
+面向 [OpenWrt LuCI](https://github.com/openwrt/luci) 的 Caddy 管理插件。开发计划、技术决策与架构设计见 [AGENTS.md](AGENTS.md)。
 
 ## 特性
 
-- **文件服务器**：提供基于 Web 的文件浏览和访问功能
-- **WebDAV 支持**：可选启用 WebDAV 服务
-- **认证功能**：支持为文件服务器和 WebDAV 分别配置账号密码
-- **日志查看**：实时日志查看，支持暂停刷新和清空
-- **状态监控**：显示 Caddy 运行状态、运行时长、CPU/内存占用、版本信息
-- **配置验证**：可验证 Caddyfile 配置文件是否正确
-- **防火墙集成**：自动配置 WAN 口访问规则
-- **多语言支持**：简体中文、繁体中文、韩语、日语
+- **结构化配置，不面对 Caddyfile**：在「站点管理」中维护反向代理 / 静态站点条目，Caddyfile 完全由生成器自动产出，禁止手工编辑。
+- **统一配置存储**：UCI（`/etc/config/caddy`）是唯一配置来源，消除 UCI 与 Caddyfile 双写不同步问题。
+- **事务性保存**：保存 = 生成 → `caddy validate` 校验 → 通过才落盘并 reload；错误配置永远不会到达运行中的服务，校验失败自动回滚。
+- **官方二进制，零本地编译**：页面内查看当前版本与最新版本，一键升级（sha256 校验、原子替换、失败自动回滚旧二进制）；也可上传自行编译的 Caddy 二进制（同样校验、原子替换、失败回滚）。
+- **自动 HTTPS**：为域名条目开启 Caddy 自动证书管理（需公网域名解析到本设备）；也可整体关闭（不占用 80/443 端口）。
+- **自定义证书**：关闭自动证书后强制填写证书/私钥路径，生成统一的证书片段，适合内网自签或 CDN/域名服务商签发的通配证书场景。
+- **反向代理**：支持 `host:port` 与 Unix Socket 后端。
+- **静态站点**：支持独立根目录与目录浏览。
+- **HTTP Basic 认证**：可为单个条目设置账号密码（密码以 hash 形式生成，不明文写入 Caddyfile）。
+- **状态监控**：运行状态、版本、运行时长、CPU/内存占用（读取 `/proc`，不依赖 top）。
+- **日志查看**：访问日志实时查看、暂停刷新与清空。
+- **无自动防火墙写操作**：不修改防火墙配置，仅在页面提示需要放行的端口。
+- **多语言**：简体中文、繁体中文、日语、韩语。
 
-## 架构对比
+## 页面说明
 
-| 特性 | 原版 (Lua/CBI) | 本版 (JS) |
-|------|---------------|-----------|
-| 控制器 | `luasrc/controller/caddy.lua` | `root/usr/share/luci/menu.d/luci-app-caddy.json` |
-| 视图 | `luasrc/model/cbi/caddy/*.lua` | `htdocs/luci-static/resources/view/caddy/basic.js` |
-| 模板 | `luasrc/view/caddy/*.htm` | JS 中 `E()` 函数动态生成 |
-| RPC | Lua controller 中的 `call()` | `root/usr/share/rpcd/ucode/luci.caddy` (Ucode) |
-| ACL | 无 | `root/usr/share/rpcd/acl.d/luci-app-caddy.json` |
+安装后在 LuCI 导航至 **服务 > Caddy**，包含四个页面：
 
-## 项目结构
+| 页面         | 功能                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| **站点管理** | 反向代理 / 静态网站两个模块，行式表格增删改与排序。填写域名 = HTTPS 站点（证书来源由全局设置决定），留空域名 = 监听全局端口的通配站点 |
+| **状态**     | 运行状态、版本信息（当前 vs 最新）、重启服务、一键升级官方二进制、上传自定义二进制                          |
+| **设置**     | 全局设置：启用开关、监听端口、自动 HTTPS/证书、默认根目录、日志开关；只读查看生成的 Caddyfile                |
+| **日志**     | 访问日志查看与清空                                                                                            |
+
+## 使用
+
+### 添加反向代理
+
+1. **服务 > Caddy > 站点管理 > 添加**
+2. 类型选择「反向代理」，填写 `域名`（可留空）与 `上游地址`（如 `192.168.1.10:8080`）
+3. 点击「保存并应用」——配置会先校验再生效，校验失败会显示错误原因并回滚
+
+### 添加静态站点
+
+1. 类型选择「静态站点」，填写 `文档根目录`（留空则用全局默认根目录）
+2. 需要目录列表时勾选「目录浏览」
+
+### 启用自动 HTTPS（公网域名）
+
+1. 条目填写公网域名并勾选「自动 HTTPS」
+2. 确保域名 A 记录指向本设备，且防火墙放行 80/443 端口
+3. Caddy 自动申请并续期证书，HTTP 自动跳转 HTTPS
+
+### 自定义证书（内网 / 通配证书场景）
+
+1. **设置**：关闭「自动 HTTPS」（不占用 80/443，站点改在监听端口提供服务）与「自动证书」（停用 ACME）
+2. 填写「证书文件路径」与「私钥文件路径」（如 `/mnt/certs/_.example.com.crt` / `.key`）
+3. 所有填写域名的站点自动启用 HTTPS 并使用该证书（HTTPS 默认开启，个别条目可显式关闭）
+
+### 生成的 Caddyfile 结构
+
+配置全部由面板维护，生成结果保持结构化分节，便于排障阅读：
 
 ```
-├── caddy/                         # Caddy 二进制包（预编译下载）
-│   └── Makefile
-├── luci-app-caddy/                # LuCI Web 管理界面
-│   ├── Makefile
-│   ├── htdocs/
-│   │   └── luci-static/
-│   │       └── resources/
-│   │           └── view/
-│   │               └── caddy/
-│   │                   ├── basic.js          # 主设置页面
-│   │                   └── logs.js           # 日志查看页面
-│   ├── po/
-│   │   ├── templates/
-│   │   │   └── caddy.pot                     # 翻译模板
-│   │   ├── zh_Hans/
-│   │   │   └── caddy.po                      # 简体中文
-│   │   ├── zh_Hant/
-│   │   │   └── caddy.po                      # 繁体中文
-│   │   ├── ko/
-│   │   │   └── caddy.po                      # 韩语
-│   │   └── ja/
-│   │       └── caddy.po                      # 日语
-│   └── root/
-│       ├── etc/
-│       │   ├── config/caddy                  # UCI 默认配置
-│       │   ├── caddy/Caddyfile               # Caddy 配置文件模板
-│       │   ├── init.d/caddy                  # 服务启停脚本
-│       │   └── uci-defaults/luci-caddy       # 首次安装初始化脚本
-│       └── usr/share/
-│           ├── luci/
-│           │   └── menu.d/
-│           │       └── luci-app-caddy.json   # LuCI 菜单定义
-│           └── rpcd/
-│               ├── acl.d/
-│               │   └── luci-app-caddy.json   # ACL 权限定义
-│               └── ucode/
-│                   └── luci.caddy            # Ubus RPC 接口
-└── README.md
+# ========== 全局配置 ==========
+{
+	admin off
+	# 禁用自动 HTTPS（阻止 Caddy 自动监听 80/443）
+	auto_https off
+	http_port 0
+	https_port 0
+	# 关闭 ACME 证书自动管理（使用自定义证书）
+	acme_ca none
+}
+
+# ========== 通用片段 ==========
+(common) {
+	header { -Server; Strict-Transport-Security ...; X-Content-Type-Options "nosniff" }
+	encode gzip
+	log { output file /tmp/caddy/requests.log { ... } }
+}
+
+# ========== 证书片段 ==========
+(custom-cert) {
+	tls /mnt/certs/_.example.com.crt /mnt/certs/_.example.com.key
+}
+
+# ========== 站点：gitea.example.com ==========
+gitea.example.com:56789 {
+	import common
+	import custom-cert
+	reverse_proxy 10.0.0.111:3000
+}
 ```
+
+> `(common)` 通用片段恒定包含安全响应头（隐藏版本号、HSTS、禁止 MIME 嗅探）与 gzip 压缩，访问日志跟随「启用日志」开关；`X-Frame-Options` 以注释形式保留（启用会影响 PVE 等嵌入式控制台）。
+
+### 外网访问
+
+出于安全考虑，本插件**不会自动修改防火墙**。如需外网访问，请在 **网络 > 防火墙** 中手动放行对应端口（普通条目与自定义证书条目为监听端口，自动 HTTPS 条目为 80/443）。
+
+### 一键升级 Caddy
+
+**服务 > Caddy > 状态 > 一键升级**：从 GitHub Release 下载官方二进制 → sha256 校验 → 原子替换 → 重启服务。任一步失败均保留旧二进制。下载慢时可先开启代理（脚本会自动尝试 `http://10.0.0.1:7890` / `http://127.0.0.1:7890`）。
 
 ## 编译
+
+> **日常开发无需本地构建树**：本包为 `PKGARCH:=all` 纯 LuCI 包（无编译代码），推代码后在 GitHub Actions 手动触发（或推 tag 自动触发）即可产出 ipk + apk 两种格式，从 run 页面或 Releases 下载即可。CI 构建约需 **10-15 分钟**（apk 约 10 分钟、ipk 约 15 分钟，两条腿并行）。以下本地编译流程仅在需要离线迭代时使用。
 
 ```bash
 # 克隆 OpenWrt SDK
@@ -80,34 +116,49 @@ cd openwrt
 ./scripts/feeds install -a
 
 # 将本项目放入 package 目录
-git clone https://github.com/MomoFlora/luci-app-caddy.git package/luci-app-caddy
+git clone https://github.com/hansyou/luci-app-caddy-js.git package/luci-app-caddy-js
 
 # 配置编译选项
 make menuconfig
-# Network -> Web Servers/Proxies -> 选择 caddy
-# LuCI -> 3. Applications -> 选择 luci-app-caddy
+# LuCI -> 3. Applications -> 选择 luci-app-caddy-js
 
 # 编译
-make package/caddy/compile V=s
-make package/luci-app-caddy/compile V=s
+make package/luci-app-caddy-js/compile V=s
+```
+
+> Caddy 本体不再随包编译，安装后在「状态」页一键下载官方二进制即可。依赖 `rpcd-mod-ucode`、`ucode`、`ucode-mod-fs`、`ucode-mod-uci`（均由 LUCI_DEPENDS 自动安装）。
+
+### 同时产出 ipk 与 apk 两种包
+
+包格式由构建树决定：**OpenWrt 24.10 及更早（opkg）产 `.ipk`，25.12 及更新（apk）产 `.apk`**，同一棵树无法同时产出两种格式。需要两种包时分别用对应版本的 SDK 各编一次即可，本项目 Makefile 无需改动（`conffiles`/`preinst`/`postrm` 由构建系统自动转换）。
+
+CI 的 release 构建已按此配置：matrix 分 `openwrt-24.10`（→ ipk）与 `openwrt-25.12`（→ apk）两条腿，产物分别命名 `x86_64-openwrt-24.10-ipk.tar.gz`、`x86_64-openwrt-25.12-apk.tar.gz`。本地手动双编：
+
+```bash
+# 24.10 SDK → .ipk
+git clone -b openwrt-24.10 https://github.com/openwrt/openwrt.git sdk-24.10
+# 25.12 SDK → .apk
+git clone -b openwrt-25.12 https://github.com/openwrt/openwrt.git sdk-25.12
+# 两个目录里分别执行：
+#   ./scripts/feeds update -a && ./scripts/feeds install -a
+#   将本项目放入 package/luci-app-caddy-js 后 make defconfig
+#   make package/luci-app-caddy-js/compile V=s
 ```
 
 ## 安装
 
 ```bash
-# 上传 ipk 到路由器后安装
-opkg install caddy_*.ipk
-opkg install luci-app-caddy_*.ipk
+# OpenWrt 24.10 及更早（opkg / .ipk）
+opkg install luci-app-caddy-js_*.ipk
 
-# 重启 LuCI
-/etc/init.d/uhttpd restart
-# 或
+# OpenWrt 25.12 及更新（apk / .apk）
+apk add --allow-untrusted luci-app-caddy-js_*.apk
+
+# 重启 LuCI 后端
 /etc/init.d/rpcd restart
 ```
 
-## 使用
-
-安装完成后，在 LuCI 界面导航至 **服务 > Caddy** 即可访问管理页面。
+安装后进入 **服务 > Caddy > 状态**，点击「一键升级」下载 Caddy 二进制，然后在「站点管理」添加条目即可。
 
 ## 许可证
 
@@ -115,6 +166,5 @@ opkg install luci-app-caddy_*.ipk
 
 ## 致谢
 
-- [lmq8267/luci-app-caddy](https://github.com/lmq8267/luci-app-caddy) - 原版 Lua/CBI 实现
 - [caddyserver/caddy](https://github.com/caddyserver/caddy) - Caddy Web Server
 - [sbwml/luci-app-mosdns](https://github.com/sbwml/luci-app-mosdns) - JS 版 LuCI 插件参考

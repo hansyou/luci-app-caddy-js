@@ -1,0 +1,83 @@
+#!/bin/sh
+# luci-app-caddy-js 初始化 / 旧配置迁移
+# 旧 schema（cmd/webdav/allow_wan 等字段）→ 新 schema（main + proxy_site）
+# 迁移前将旧 Caddyfile 备份为 /etc/caddy/Caddyfile.bak-<时间戳>（AGENTS.md §4）
+
+# 清理旧版 ucitrack 注册：新架构由 RPC save_config 事务化提交并 reload，
+# 不再需要 ucitrack 触发，避免重复 reload。
+while uci -q delete ucitrack.@caddy[0]; do :; done
+
+chmod 755 /etc/init.d/caddy
+chmod 755 /usr/share/rpcd/ucode/luci.caddy
+
+# 确定旧配置来源（以旧 schema 特征字段 port/cmd 为标记）：
+#   live       - 升级后旧 schema 仍在 /etc/config/caddy（opkg 按 conffile 保留）
+#   备份文件    - /etc/config/caddy 被升级覆盖时，由 preinst 备份或 opkg 的
+#                 caddy-opkg 副本找回
+OLD_SRC=""
+if uci -q get caddy.@caddy[0].port >/dev/null 2>&1 && [ -z "$(uci -q get caddy.main)" ]; then
+	OLD_SRC="live"
+elif [ -f /etc/caddy/uci_caddy_backup ] &&
+     uci -c /etc/caddy -q get uci_caddy_backup.@caddy[0].port >/dev/null 2>&1; then
+	OLD_SRC="/etc/caddy/uci_caddy_backup"
+elif [ -f /etc/config/caddy-opkg ] &&
+     uci -c /etc/config -q get caddy-opkg.@caddy[0].port >/dev/null 2>&1; then
+	OLD_SRC="/etc/config/caddy-opkg"
+fi
+
+[ -n "$OLD_SRC" ] || exit 0
+
+old_get() {
+	case "$OLD_SRC" in
+		live) uci -q get "caddy.@caddy[0].$1" ;;
+		*)    uci -c "$(dirname "$OLD_SRC")" -q get "$(basename "$OLD_SRC").@caddy[0].$1" ;;
+	esac
+}
+
+old_cmd="$(old_get cmd)"
+enabled="$(old_get enabled)";        enabled="${enabled:-0}"
+listen_port="$(old_get port)";       listen_port="${listen_port:-12311}"
+data_dir="$(old_get data_dir)";      data_dir="${data_dir:-/mnt}"
+log="$(old_get log)";                log="${log:-1}"
+log_dir="$(old_get log_dir)";        log_dir="${log_dir:-/tmp/caddy/requests.log}"
+bin_dir="$(old_get bin_dir)";        bin_dir="${bin_dir:-/usr/bin/caddy}"
+file_pass="$(old_get file_pass)";    file_pass="${file_pass:-0}"
+file_username="$(old_get file_username)"; file_username="${file_username:-admin}"
+file_password="$(old_get file_password)"; file_password="${file_password:-123456}"
+
+# 备份旧 Caddyfile
+if [ -f /etc/caddy/Caddyfile ]; then
+	cp /etc/caddy/Caddyfile "/etc/caddy/Caddyfile.bak-$(date +%Y%m%d%H%M%S)"
+fi
+
+# 重建为新 schema
+while uci -q delete caddy.@caddy[0]; do :; done
+uci set caddy.main=caddy
+uci set caddy.main.enabled="$enabled"
+uci set caddy.main.listen_port="$listen_port"
+uci set caddy.main.data_dir="$data_dir"
+uci set caddy.main.log="$log"
+uci set caddy.main.log_dir="$log_dir"
+uci set caddy.main.bin_dir="$bin_dir"
+
+# 旧「默认模式」的文件服务器迁移为静态站点条目，行为保持不变
+if [ "$old_cmd" = "default" ]; then
+	uci set caddy.fileserver=proxy_site
+	uci set caddy.fileserver.type=static
+	uci set caddy.fileserver.enabled=1
+	uci set caddy.fileserver.static_root="$data_dir"
+	uci set caddy.fileserver.browse=1
+	uci set caddy.fileserver.tls=0
+	uci set caddy.fileserver.auth="$file_pass"
+	if [ "$file_pass" = "1" ]; then
+		uci set caddy.fileserver.username="$file_username"
+		uci set caddy.fileserver.password="$file_password"
+	fi
+fi
+
+uci commit caddy
+
+# 迁移完成，清理备份源，避免后续升级重复迁移覆盖新配置
+rm -f /etc/caddy/uci_caddy_backup /etc/config/caddy-opkg
+
+exit 0

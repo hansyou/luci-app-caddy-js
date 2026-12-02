@@ -1,0 +1,45 @@
+{
+	"admin/services/caddy": {
+		"title": "Reverse Proxy",
+		"order": 30,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-caddy-js" ],
+			"uci": { "caddy": true }
+		}
+	},
+	"admin/services/caddy/sites": {
+		"title": "Sites",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "caddy/sites"
+		}
+	},
+	"admin/services/caddy/status": {
+		"title": "Status",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "caddy/status"
+		}
+	},
+	"admin/services/caddy/settings": {
+		"title": "Settings",
+		"order": 30,
+		"action": {
+			"type": "view",
+			"path": "caddy/settings"
+		}
+	},
+	"admin/services/caddy/logs": {
+		"title": "Logs",
+		"order": 40,
+		"action": {
+			"type": "view",
+			"path": "caddy/logs"
+		}
+	}
+}

@@ -1,0 +1,306 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 00:00+0800\n"
+"PO-Revision-Date: 2026-12-02 00:00+0800\n"
+"Last-Translator: MomoFlora <2519840456@qq.com>\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Are you sure you want to upgrade the Caddy binary to the latest official release?"
+msgstr "Caddy バイナリを最新の公式リリースにアップグレードしますか？"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Automatic Certificate"
+msgstr "自動証明書"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Automatic HTTPS"
+msgstr "自動 HTTPS"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Binary uploaded and installed successfully."
+msgstr "バイナリのアップロードとインストールが完了しました。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy"
+msgstr "Caddy"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy is a scalable server platform with automatic HTTPS, a fast and extensible multi-platform HTTP/1-2-3 web server."
+msgstr "Caddy は自動 HTTPS を備えたスケーラブルなサーバープラットフォームで、高速で拡張可能なマルチプラットフォーム対応の HTTP/1-2-3 Web サーバーです。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Caddy Settings"
+msgstr "Caddy 設定"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy Status"
+msgstr "Caddy 状態"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Certificate File Path"
+msgstr "証明書ファイルのパス"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Clear Log"
+msgstr "ログをクリア"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration saved, validated and applied."
+msgstr "設定を保存し、検証のうえ適用しました。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration validation failed. Nothing was applied and the running service is untouched."
+msgstr "設定の検証に失敗しました。何も適用されず、稼働中のサービスは変更されていません。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "CPU"
+msgstr "CPU"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Current Version"
+msgstr "現在のバージョン"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Default Root Directory"
+msgstr "デフォルトルート"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Directory Browsing"
+msgstr "ディレクトリ一覧表示"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Document Root"
+msgstr "ドキュメントルート"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Documentation"
+msgstr "ドキュメント"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Domain"
+msgstr "ドメイン"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Downloading and verifying the new binary. This may take a few minutes, please wait…"
+msgstr "新しいバイナリをダウンロードして検証しています。数分かかる場合があります。お待ちください…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Downloads the official binary from the Caddy GitHub release, verifies the sha256 checksum and replaces it atomically. The old binary is kept if any step fails."
+msgstr "Caddy の GitHub Release から公式バイナリをダウンロードし、sha256 を検証してからアトミックに置き換えます。いずれかの手順が失敗した場合、旧バイナリは保持されます。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enable Auth"
+msgstr "認証を有効化"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enable HTTPS"
+msgstr "HTTPS を有効化"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Enable Log"
+msgstr "ログを有効化"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enabled"
+msgstr "有効"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed to fetch"
+msgstr "取得に失敗しました"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed to restart service: "
+msgstr "サービスの再起動に失敗しました: "
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Failed to save configuration: "
+msgstr "設定の保存に失敗しました: "
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Fallback root directory for static sites without their own root path."
+msgstr "ルートパスが指定されていない静的サイトに使用されるフォールバックのルートディレクトリ。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Generated Caddyfile"
+msgstr "生成された Caddyfile"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Install failed: %s"
+msgstr "インストールに失敗しました: %s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Installing…"
+msgstr "インストール中…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Latest Version"
+msgstr "最新バージョン"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Listen Port"
+msgstr "待受ポート"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Log Data"
+msgstr "ログデータ"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Logs"
+msgstr "ログ"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Memory"
+msgstr "メモリ"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "New version available"
+msgstr "新バージョンがあります"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "No log data."
+msgstr "ログデータはありません。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "NOT RUNNING"
+msgstr "停止中"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "One-click Upgrade"
+msgstr "ワンクリックアップグレード"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Password"
+msgstr "パスワード"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Private Key File Path"
+msgstr "秘密鍵ファイルのパス"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Project URL"
+msgstr "プロジェクト URL"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Refresh"
+msgstr "更新"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Restart Service"
+msgstr "サービスを再起動"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Reverse Proxy"
+msgstr "リバースプロキシ"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "RUNNING"
+msgstr "稼働中"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Service"
+msgstr "サービス"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Service restarted successfully."
+msgstr "サービスを再起動しました。"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Settings"
+msgstr "設定"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Site Entries"
+msgstr "サイトエントリ"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Sites"
+msgstr "サイト"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Static Site"
+msgstr "静的サイト"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Status"
+msgstr "状態"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Status refreshed."
+msgstr "状態を更新しました。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The binary is verified and atomically replaced after upload. The service will be restarted."
+msgstr "アップロード後に検証し、現在のバイナリをアトミックに置き換えます。サービスは再起動されます。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The service will be interrupted briefly during the upgrade."
+msgstr "アップグレード中、サービスは一時的に中断されます。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade"
+msgstr "アップグレード"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade Caddy"
+msgstr "Caddy をアップグレード"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade failed: %s"
+msgstr "アップグレードに失敗しました: %s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade successful."
+msgstr "アップグレードが完了しました。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrading…"
+msgstr "アップグレード中…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload Binary"
+msgstr "バイナリをアップロード"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload Caddy Binary"
+msgstr "Caddy バイナリをアップロード"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload failed: %s"
+msgstr "アップロードに失敗しました: %s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Upstream"
+msgstr "アップストリーム"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Uptime"
+msgstr "稼働時間"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Username"
+msgstr "ユーザー名"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Version"
+msgstr "バージョン"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Version Management"
+msgstr "バージョン管理"

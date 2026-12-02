@@ -4,19 +4,27 @@ on:
   push:
     tags:
       - "*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    name: Build ${{ matrix.arch }}-${{ matrix.tag }}
+    name: Build ${{ matrix.arch }}-${{ matrix.tag }} (${{ matrix.pkg_fmt }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        arch:
-          - x86_64
-        tag:
-          - openwrt-24.10
-          - openwrt-25.12
+        include:
+          # 包格式由 SDK 决定：24.10 树产 .ipk（opkg），25.12+ 树产 .apk（apk）
+          # 同一棵树无法同时产出两种格式，故按 SDK 分腿构建
+          - arch: x86_64
+            tag: openwrt-24.10
+            pkg_fmt: ipk
+          - arch: x86_64
+            tag: openwrt-25.12
+            pkg_fmt: apk
 
     steps:
       - uses: actions/checkout@main
@@ -28,23 +36,32 @@ jobs:
           echo "SKIP_BUILD=0" >> $GITHUB_ENV
           echo "EFFECTIVE_ARCH=${{ matrix.arch }}" >> $GITHUB_ENV
           echo "ARCH=${{ matrix.arch }}-${{ matrix.tag }}" >> $GITHUB_ENV
+          echo "PKG_FMT=${{ matrix.pkg_fmt }}" >> $GITHUB_ENV
 
       - name: Build Packages
         if: ${{ env.SKIP_BUILD == '0' }}
         uses: sbwml/openwrt-gh-action-sdk@go1.26
         env:
           FEEDNAME: packages_ci
-          PACKAGES: caddy luci-app-caddy
+          PACKAGES: luci-app-caddy-js
           NO_REFRESH_CHECK: true
 
       - name: Create compress files
         if: ${{ env.SKIP_BUILD == '0' }}
         continue-on-error: true
         run: |
-          tar -zcvf ${{ env.ARCH }}.tar.gz -C bin/packages/${{ env.EFFECTIVE_ARCH }}/ packages_ci
+          tar -zcvf ${{ env.ARCH }}-${{ env.PKG_FMT }}.tar.gz -C bin/packages/${{ env.EFFECTIVE_ARCH }}/ packages_ci
+
+      - name: Upload build artifacts
+        if: ${{ env.SKIP_BUILD == '0' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-caddy-js-${{ env.ARCH }}-${{ env.PKG_FMT }}
+          path: ${{ env.ARCH }}-${{ env.PKG_FMT }}.tar.gz
+          if-no-files-found: error
 
       - name: Upload packages
-        if: ${{ env.SKIP_BUILD == '0' }}
+        if: ${{ env.SKIP_BUILD == '0' && startsWith(github.ref, 'refs/tags/') }}
         uses: ncipollo/release-action@main
         with:
           name: ${{ github.ref_name }}
@@ -52,4 +69,4 @@ jobs:
           allowUpdates: true
           replacesArtifacts: true
           prerelease: false
-          artifacts: "${{ env.ARCH }}.tar.gz"
+          artifacts: "${{ env.ARCH }}-${{ env.PKG_FMT }}.tar.gz"

@@ -1,0 +1,533 @@
+#!/usr/bin/env ucode
+/* Caddy 管理 RPC（AGENTS.md §6）
+ * 新增方法必须同步登记到 /usr/share/rpcd/acl.d/luci-app-caddy-js.json
+ */
+
+'use strict';
+
+import { popen, stat, readfile, writefile, unlink, rename } from 'fs';
+import { cursor } from 'uci';
+
+const GENERATOR = '/usr/share/caddy/generate.uc';
+const CADDYFILE = '/etc/caddy/Caddyfile';
+const TMPCONF = '/etc/caddy/Caddyfile.gen';
+const TIMEFILE = '/tmp/caddy_time';
+const BIN_DEFAULT = '/usr/bin/caddy';
+const LOG_DEFAULT = '/tmp/caddy/requests.log';
+const TMPDIR = '/tmp/caddy';
+const CACHE_FILE = '/tmp/caddy/latest_version';
+const CACHE_TTL = 86400;
+const GH_API = 'https://api.github.com/repos/caddyserver/caddy/releases/latest';
+const GH_BASE = 'https://github.com/caddyserver/caddy/releases/download/v';
+const MIN_FREE = 60 * 1024 * 1024;
+
+/* ---------- 基础工具 ---------- */
+
+/* shell 单引号转义（popen 经 shell 执行，所有参数必须转义，杜绝注入） */
+function sq(s) {
+	let t = (s == null) ? '' : (s + '');
+	return "'" + replace(t, "'", "'\\''") + "'";
+}
+
+/* 参数化执行：argv 数组逐项转义后拼接，stderr 并入 stdout */
+function run(argv) {
+	let cmd = '';
+	for (let a in argv)
+		cmd += ((cmd == '') ? '' : ' ') + sq(a);
+	let p = popen(cmd + ' 2>&1', 'r');
+	if (!p)
+		return { code: -1, out: '' };
+	let out = p.read('all');
+	return { code: p.close(), out: (out == null) ? '' : out };
+}
+
+function run_sh(cmd) {
+	let p = popen(cmd + ' 2>&1', 'r');
+	if (!p)
+		return { code: -1, out: '' };
+	let out = p.read('all');
+	return { code: p.close(), out: (out == null) ? '' : out };
+}
+
+function path_dir(p) {
+	let t = (p == null) ? '' : (p + '');
+	let i = rindex(t, '/');
+	return (i <= 0) ? '/' : substr(t, 0, i);
+}
+
+function uci_get(name, dflt) {
+	let ctx = cursor();
+	let v = ctx.get('caddy', 'main', name);
+	return (type(v) == 'string' && v != '') ? v : dflt;
+}
+
+function fmt_duration(sec) {
+	let d = int(sec / 86400);
+	let h = int((sec % 86400) / 3600);
+	let m = int((sec % 3600) / 60);
+	let s = sec % 60;
+	if (d > 0)
+		return sprintf('%d天 %d小时 %d分 %d秒', d, h, m, s);
+	return sprintf('%d小时 %d分 %d秒', h, m, s);
+}
+
+/* ---------- 生成 + 校验（save_config 与 validate 共用） ---------- */
+
+function gen_and_validate() {
+	let bin = uci_get('bin_dir', BIN_DEFAULT);
+	if (stat(bin) == null)
+		return { ok: false, output: 'Caddy 二进制不存在: ' + bin };
+
+	let gen = run_sh('ucode ' + sq(GENERATOR) + ' ' + sq(TMPCONF));
+	if (gen.code != 0) {
+		let msg = trim(gen.out);
+		return { ok: false, output: (msg == '') ? 'Caddyfile 生成失败' : msg };
+	}
+
+	/* 统一格式，消除 caddy validate 的格式警告 */
+	run_sh(sq(bin) + ' fmt --overwrite ' + sq(TMPCONF));
+
+	let val = run_sh(sq(bin) + ' validate --config ' + sq(TMPCONF) + ' --adapter caddyfile');
+	if (val.code != 0) {
+		let msg = trim(val.out);
+		return { ok: false, output: (msg == '') ? 'caddy validate 校验失败' : msg };
+	}
+	return { ok: true, output: trim(val.out) };
+}
+
+function revert_uci() {
+	let ctx = cursor();
+	ctx.load('caddy');
+	ctx.revert('caddy');
+}
+
+function commit_uci() {
+	let ctx = cursor();
+	ctx.save('caddy');
+	ctx.commit('caddy');
+}
+
+/* ---------- 下载（直连 → 代理回退，见 AGENTS.md §7） ---------- */
+
+function fetch_url(url, dest) {
+	run([ 'mkdir', '-p', TMPDIR ]);
+	unlink(dest);
+
+	let attempts = [
+		[ 'curl', '-sL', '--connect-timeout', '10', '-m', '180', '-o', dest, url ],
+		[ 'curl', '-sL', '--connect-timeout', '10', '-m', '180', '-x', 'http://10.0.0.1:7890', '-o', dest, url ],
+		[ 'curl', '-sL', '--connect-timeout', '10', '-m', '180', '-x', 'http://127.0.0.1:7890', '-o', dest, url ],
+		[ 'uclient-fetch', '-q', '-O', dest, url ],
+		[ 'wget', '-q', '-T', '120', '-O', dest, url ]
+	];
+
+	for (let argv in attempts) {
+		let r = run(argv);
+		if (r.code == 0) {
+			let st = stat(dest);
+			if (st != null && st.size > 0)
+				return true;
+		}
+		unlink(dest);
+	}
+	return false;
+}
+
+/* ---------- 最新版本（本地缓存 24h） ---------- */
+
+/* 从 GitHub API 响应中提取 tag_name（纯字符串解析，兼容旧版 ucode） */
+function extract_tag(body) {
+	let i = index(body, '"tag_name"');
+	if (i < 0)
+		return '';
+	let rest = substr(body, i);
+	let c = index(rest, ':');
+	if (c < 0)
+		return '';
+	rest = substr(rest, c + 1);
+	let q1 = index(rest, '"');
+	if (q1 < 0)
+		return '';
+	let q2 = index(substr(rest, q1 + 1), '"');
+	if (q2 < 0)
+		return '';
+	return substr(rest, q1 + 1, q2);
+}
+
+function get_latest() {
+	/* 缓存格式：<unix时间戳> <版本号>，避免依赖 stat mtime 语义 */
+	let cached = readfile(CACHE_FILE);
+	if (cached != null) {
+		let parts = split(trim(cached), ' ');
+		if (length(parts) >= 2 && (time() - int(parts[0])) < CACHE_TTL && parts[1] != '')
+			return { ok: true, version: parts[1] };
+	}
+
+	if (!fetch_url(GH_API, TMPDIR + '/gh_latest.json'))
+		return { ok: false, error: '获取最新版本失败：网络不可达。可尝试开启代理（如 http://10.0.0.1:7890）后重试' };
+
+	let body = readfile(TMPDIR + '/gh_latest.json');
+	let ver = extract_tag((body == null) ? '' : body);
+	if (index(ver, 'v') == 0)
+		ver = substr(ver, 1);
+	if (ver == '')
+		return { ok: false, error: '解析 GitHub 最新版本号失败' };
+
+	writefile(CACHE_FILE, time() + ' ' + ver);
+	return { ok: true, version: ver };
+}
+
+/* ---------- 架构映射（AGENTS.md §7） ---------- */
+
+function detect_arch() {
+	let arch = '';
+	let or = readfile('/etc/openwrt_release');
+	if (or != null) {
+		for (let line in split(or, '\n')) {
+			if (index(line, 'DISTRIB_ARCH=') == 0) {
+				arch = substr(line, 13);
+				arch = replace(replace(arch, "'", ''), '"', '');
+				arch = trim(arch);
+				break;
+			}
+		}
+	}
+	if (arch == '')
+		arch = trim(run([ 'uname', '-m' ]).out);
+	return arch;
+}
+
+function caddy_arch(arch) {
+	if (index(arch, 'aarch64') == 0)
+		return 'linux_arm64';
+	if (index(arch, 'x86_64') == 0)
+		return 'linux_amd64';
+	if (index(arch, 'i386') == 0 || index(arch, 'i486') == 0 ||
+	    index(arch, 'i586') == 0 || index(arch, 'i686') == 0)
+		return 'linux_386';
+	if (index(arch, 'armv7') == 0 || index(arch, 'arm_cortex') == 0 || index(arch, 'arm_') == 0)
+		return 'linux_armv7';
+	return '';
+}
+
+function lookup_sum(text, asset) {
+	for (let line in split(text, '\n')) {
+		if (index(line, asset) >= 0) {
+			let parts = split(trim(line), ' ');
+			return parts[0];
+		}
+	}
+	return '';
+}
+
+/* ---------- 二进制替换（upgrade_binary / install_binary 共用） ---------- */
+
+function activate_binary(src) {
+	run([ 'chmod', '755', src ]);
+
+	/* 运行验证：必须是能执行的 caddy 二进制 */
+	let chk = run([ src, 'version' ]);
+	if (chk.code != 0)
+		return { success: false, error: '该文件不是有效的 Caddy 二进制，已保留当前二进制' };
+
+	let ver = '';
+	let first = split(trim(chk.out), '\n')[0];
+	let v = split(first, ' ')[0];
+	ver = (index(v, 'v') == 0) ? substr(v, 1) : v;
+
+	let bin = uci_get('bin_dir', BIN_DEFAULT);
+	let bindir = path_dir(bin);
+	run([ 'mkdir', '-p', bindir ]);
+
+	/* 先就地放置（.caddy.new），再原子 rename 替换 */
+	run([ 'cp', src, bindir + '/.caddy.new' ]);
+	run([ 'chmod', '755', bindir + '/.caddy.new' ]);
+	if (stat(bindir + '/.caddy.new') == null)
+		return { success: false, error: '写入目标目录失败（空间不足或权限不够），旧二进制未改动' };
+
+	let had_old = (stat(bin) != null);
+	if (had_old)
+		rename(bin, bindir + '/.caddy.bak');
+	if (rename(bindir + '/.caddy.new', bin) == null) {
+		if (had_old)
+			rename(bindir + '/.caddy.bak', bin);
+		unlink(bindir + '/.caddy.new');
+		return { success: false, error: '替换二进制失败，已回滚到旧版本' };
+	}
+
+	/* 落盘后再验证一次，失败即回滚 */
+	let check = run([ bin, 'version' ]);
+	if (check.code != 0) {
+		if (had_old)
+			rename(bindir + '/.caddy.bak', bin);
+		else
+			unlink(bin);
+		return { success: false, error: '新二进制无法运行，已回滚到旧版本' };
+	}
+	unlink(bindir + '/.caddy.bak');
+
+	/* 记录版本并重载服务 */
+	let ctx = cursor();
+	ctx.set('caddy', 'main', 'version', ver);
+	ctx.save('caddy');
+	ctx.commit('caddy');
+	run([ '/etc/init.d/caddy', 'reload' ]);
+
+	return { success: true, version: ver, output: trim(check.out) };
+}
+
+/* ---------- RPC 方法 ---------- */
+
+const methods = {
+	get_status: {
+		call: function() {
+			try {
+				let bin = uci_get('bin_dir', BIN_DEFAULT);
+				let port = uci_get('listen_port', '80');
+				let version = uci_get('version', '');
+
+				let pidstr = trim(run([ 'pidof', 'caddy' ]).out);
+
+				/* 版本以二进制实际输出为准（未运行时也查询） */
+				let vres = run([ bin, 'version' ]);
+				if (vres.code == 0) {
+					let first = split(trim(vres.out), '\n')[0];
+					let v = split(first, ' ')[0];
+					if (v != '')
+						version = v;
+				}
+
+				if (pidstr == '')
+					return { running: false, version: version, port: port };
+
+				let pid = split(pidstr, ' ')[0];
+
+				let now = time();
+				let start = 0;
+				let raw = readfile(TIMEFILE);
+				if (raw != null)
+					start = int(trim(raw));
+				let uptime = (start > 0 && now > start) ? fmt_duration(now - start) : '';
+
+				/* CPU：/proc/<pid>/stat 的 utime+stime（100Hz）对运行时长取均值 */
+				let cpu = 'unknown';
+				let pstat = readfile('/proc/' + pid + '/stat');
+				if (pstat != null) {
+					let f = split(pstat, ' ');
+					if (length(f) > 15) {
+						let ticks = int(f[13]) + int(f[14]);
+						if (start > 0 && now > start)
+							cpu = sprintf('%.1f%%', (ticks / 100) / (now - start) * 100);
+					}
+				}
+
+				/* 内存：/proc/<pid>/status 的 VmRSS */
+				let mem = 'unknown';
+				let pinfo = readfile('/proc/' + pid + '/status');
+				if (pinfo != null) {
+					for (let line in split(pinfo, '\n')) {
+						if (index(line, 'VmRSS:') == 0) {
+							let fields = split(trim(substr(line, 6)), ' ');
+							let kb = int(fields[0]);
+							if (kb > 0)
+								mem = sprintf('%.2f MB', kb / 1024);
+							break;
+						}
+					}
+				}
+
+				return {
+					running: true,
+					version: version,
+					uptime: uptime,
+					cpu: cpu,
+					mem: mem,
+					port: port
+				};
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	get_log: {
+		call: function() {
+			try {
+				let log_dir = uci_get('log_dir', LOG_DEFAULT);
+				let content = readfile(log_dir);
+				return { log: (content == null) ? '' : content };
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	clear_log: {
+		call: function() {
+			try {
+				let log_dir = uci_get('log_dir', LOG_DEFAULT);
+				if (stat(log_dir) == null)
+					return { success: false };
+				writefile(log_dir, '');
+				return { success: true };
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	/* 对临时生成文件执行校验，不落盘、不生效 */
+	validate: {
+		call: function() {
+			try {
+				let res = gen_and_validate();
+				return { ok: res.ok, output: res.output };
+			} catch (e) {
+				return { ok: false, error: String(e) };
+			}
+		}
+	},
+
+	/* 保存事务（AGENTS.md §5）：
+	 * 生成临时文件 → caddy validate → 通过则原子替换 + 提交 UCI + reload；
+	 * 失败则回滚 UCI 到上一次值，旧 Caddyfile 与服务原样不动。 */
+	save_config: {
+		call: function() {
+			try {
+				let res = gen_and_validate();
+				if (!res.ok) {
+					revert_uci();
+					return { success: false, error: res.output };
+				}
+
+				if (rename(TMPCONF, CADDYFILE) == null) {
+					revert_uci();
+					return { success: false, error: '替换 Caddyfile 失败，已回滚' };
+				}
+
+				commit_uci();
+				run([ '/etc/init.d/caddy', 'reload' ]);
+				return { success: true, output: res.output };
+			} catch (e) {
+				return { success: false, error: String(e) };
+			}
+		}
+	},
+
+	get_generated_config: {
+		call: function() {
+			try {
+				let content = readfile(CADDYFILE);
+				return { config: (content == null) ? '' : content };
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	get_latest_version: {
+		call: function() {
+			try {
+				let res = get_latest();
+				if (!res.ok)
+					return { error: res.error };
+				return { latest: res.version };
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	/* 一键升级官方二进制：校验失败/任一步失败均保留旧二进制（AGENTS.md §7） */
+	upgrade_binary: {
+		call: function() {
+			try {
+				let res = get_latest();
+				if (!res.ok)
+					return { success: false, error: res.error };
+				let ver = res.version;
+
+				let arch = caddy_arch(detect_arch());
+				if (arch == '')
+					return { success: false, error: '当前 CPU 架构无官方 Caddy 二进制（mips 系列不支持），可将 bin_dir 指向自备二进制' };
+
+				let bin = uci_get('bin_dir', BIN_DEFAULT);
+				let bindir = path_dir(bin);
+				run([ 'mkdir', '-p', bindir ]);
+
+				/* 目标分区剩余空间检查（df -k 可用 KB；busybox df 不换行，
+				   首字段为数字时视为长设备名换行布局） */
+				let df = run([ 'df', '-k', bindir ]);
+				let avail_kb = 0;
+				for (let line in split(df.out, '\n')) {
+					let f = split(trim(line), ' ');
+					if (length(f) < 5 || f[0] == 'Filesystem')
+						continue;
+					avail_kb = (index('0123456789', substr(f[0], 0, 1)) >= 0) ? int(f[2]) : int(f[3]);
+					break;
+				}
+				if (avail_kb > 0 && avail_kb * 1024 < MIN_FREE)
+					return { success: false, error: sprintf('目标分区剩余空间不足（约需 60MB，可用 %dMB），请改用外接盘 bin_dir 后重试', int(avail_kb / 1024)) };
+
+				let tmp = '/tmp/caddy/upgrade-' + time();
+				run([ 'rm', '-rf', tmp ]);
+				if (run([ 'mkdir', '-p', tmp ]).code != 0)
+					return { success: false, error: '创建临时目录失败' };
+
+				let asset = 'caddy_' + ver + '_' + arch + '.tar.gz';
+				let sums = 'caddy_' + ver + '_checksums.txt';
+
+				if (!fetch_url(GH_BASE + ver + '/' + sums, tmp + '/' + sums)) {
+					run([ 'rm', '-rf', tmp ]);
+					return { success: false, error: '下载校验和文件失败，旧二进制未改动' };
+				}
+				if (!fetch_url(GH_BASE + ver + '/' + asset, tmp + '/' + asset)) {
+					run([ 'rm', '-rf', tmp ]);
+					return { success: false, error: '下载二进制失败，旧二进制未改动' };
+				}
+
+				/* sha256 校验 */
+				let sums_text = readfile(tmp + '/' + sums);
+				let expect = lookup_sum((sums_text == null) ? '' : sums_text, asset);
+				let actual = trim(run([ 'sha256sum', tmp + '/' + asset ]).out);
+				actual = split(actual, ' ')[0];
+				if (expect == '' || actual == '' || expect != actual) {
+					run([ 'rm', '-rf', tmp ]);
+					return { success: false, error: 'sha256 校验失败，旧二进制未改动' };
+				}
+
+				/* 解包（busybox tar 可用） */
+				let ex = run([ 'tar', '-xzf', tmp + '/' + asset, '-C', tmp, 'caddy' ]);
+				if (ex.code != 0 || stat(tmp + '/caddy') == null) {
+					run([ 'rm', '-rf', tmp ]);
+					return { success: false, error: '解包失败，旧二进制未改动' };
+				}
+
+				/* 共用替换逻辑：校验 → 原子替换 → 失败回滚 → 记录版本 → reload */
+				let act = activate_binary(tmp + '/caddy');
+				run([ 'rm', '-rf', tmp ]);
+				return act;
+			} catch (e) {
+				return { success: false, error: String(e) };
+			}
+		}
+	},
+
+	/* 上传安装：消费 /tmp/caddy/caddy-upload（前端分块上传），流程与一键升级一致 */
+	install_binary: {
+		call: function() {
+			try {
+				let src = TMPDIR + '/caddy-upload';
+				if (stat(src) == null)
+					return { success: false, error: '未找到上传的文件，请先上传二进制' };
+				let act = activate_binary(src);
+				unlink(src);
+				return act;
+			} catch (e) {
+				return { success: false, error: String(e) };
+			}
+		}
+	}
+};
+
+return { 'luci.caddy': methods };

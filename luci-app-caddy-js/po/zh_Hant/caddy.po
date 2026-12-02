@@ -1,0 +1,306 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 00:00+0800\n"
+"PO-Revision-Date: 2026-12-02 00:00+0800\n"
+"Last-Translator: MomoFlora <2519840456@qq.com>\n"
+"Language-Team: Chinese\n"
+"Language: zh_Hant\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Are you sure you want to upgrade the Caddy binary to the latest official release?"
+msgstr "確定要將 Caddy 二進位檔案升級到最新官方版本嗎？"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Automatic Certificate"
+msgstr "自動憑證"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Automatic HTTPS"
+msgstr "自動 HTTPS"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Binary uploaded and installed successfully."
+msgstr "二進位檔案上傳並安裝成功。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy"
+msgstr "Caddy"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy is a scalable server platform with automatic HTTPS, a fast and extensible multi-platform HTTP/1-2-3 web server."
+msgstr "Caddy 是一個可擴充的伺服器平台，內建自動 HTTPS，是快速、可擴充的多平台 HTTP/1-2-3 Web 伺服器。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Caddy Settings"
+msgstr "Caddy 設定"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy Status"
+msgstr "Caddy 狀態"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Cancel"
+msgstr "取消"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Certificate File Path"
+msgstr "憑證檔案路徑"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Clear Log"
+msgstr "清除日誌"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration saved, validated and applied."
+msgstr "設定已儲存、驗證並套用。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration validation failed. Nothing was applied and the running service is untouched."
+msgstr "設定驗證失敗。未套用任何變更，執行中的服務不受影響。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "CPU"
+msgstr "CPU"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Current Version"
+msgstr "目前版本"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Default Root Directory"
+msgstr "預設根目錄"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Directory Browsing"
+msgstr "目錄瀏覽"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Document Root"
+msgstr "文件根目錄"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Documentation"
+msgstr "文件"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Domain"
+msgstr "網域名稱"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Downloading and verifying the new binary. This may take a few minutes, please wait…"
+msgstr "正在下載並驗證新二進位檔案，可能需要幾分鐘，請稍候……"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Downloads the official binary from the Caddy GitHub release, verifies the sha256 checksum and replaces it atomically. The old binary is kept if any step fails."
+msgstr "從 Caddy GitHub Release 下載官方二進位檔案，驗證 sha256 後原子替換。任一步失敗都會保留舊二進位檔案。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enable Auth"
+msgstr "啟用驗證"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enable HTTPS"
+msgstr "啟用 HTTPS"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Enable Log"
+msgstr "啟用日誌"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enabled"
+msgstr "啟用"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed to fetch"
+msgstr "取得失敗"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed to restart service: "
+msgstr "重新啟動服務失敗："
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Failed to save configuration: "
+msgstr "儲存設定失敗："
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Fallback root directory for static sites without their own root path."
+msgstr "未單獨設定根目錄的靜態站台所使用的預設根目錄。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Generated Caddyfile"
+msgstr "產生的 Caddyfile"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Install failed: %s"
+msgstr "安裝失敗：%s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Installing…"
+msgstr "安裝中……"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Latest Version"
+msgstr "最新版本"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Listen Port"
+msgstr "監聽連接埠"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Log Data"
+msgstr "日誌內容"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Logs"
+msgstr "日誌"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Memory"
+msgstr "記憶體"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "New version available"
+msgstr "發現新版本"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "No log data."
+msgstr "暫無日誌資料。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "NOT RUNNING"
+msgstr "未執行"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "One-click Upgrade"
+msgstr "一鍵升級"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Password"
+msgstr "密碼"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Private Key File Path"
+msgstr "私鑰檔案路徑"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Project URL"
+msgstr "專案網址"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Refresh"
+msgstr "重新整理"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Restart Service"
+msgstr "重新啟動服務"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Reverse Proxy"
+msgstr "反向代理"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "RUNNING"
+msgstr "執行中"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Service"
+msgstr "服務"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Service restarted successfully."
+msgstr "服務重新啟動成功。"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Settings"
+msgstr "設定"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Site Entries"
+msgstr "站台條目"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Sites"
+msgstr "站台管理"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Static Site"
+msgstr "靜態站台"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Status"
+msgstr "狀態"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Status refreshed."
+msgstr "狀態已重新整理。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The binary is verified and atomically replaced after upload. The service will be restarted."
+msgstr "上傳完成後將驗證並原子替換目前二進位檔案，服務會重新啟動。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The service will be interrupted briefly during the upgrade."
+msgstr "升級過程中服務會短暫中斷。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade"
+msgstr "升級"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade Caddy"
+msgstr "升級 Caddy"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade failed: %s"
+msgstr "升級失敗：%s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade successful."
+msgstr "升級成功。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrading…"
+msgstr "正在升級……"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload Binary"
+msgstr "上傳二進位檔案"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload Caddy Binary"
+msgstr "上傳 Caddy 二進位檔案"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload failed: %s"
+msgstr "上傳失敗：%s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Upstream"
+msgstr "上游位址"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Uptime"
+msgstr "執行時間"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Username"
+msgstr "使用者名稱"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Version"
+msgstr "版本"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Version Management"
+msgstr "版本管理"

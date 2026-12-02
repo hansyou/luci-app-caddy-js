@@ -1,0 +1,306 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 00:00+0800\n"
+"PO-Revision-Date: 2026-12-02 00:00+0800\n"
+"Last-Translator: MomoFlora <2519840456@qq.com>\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Are you sure you want to upgrade the Caddy binary to the latest official release?"
+msgstr "Caddy 바이너리를 최신 공식 릴리스로 업그레이드하시겠습니까?"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Automatic Certificate"
+msgstr "자동 인증서"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Automatic HTTPS"
+msgstr "자동 HTTPS"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Binary uploaded and installed successfully."
+msgstr "바이너리 업로드 및 설치가 완료되었습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy"
+msgstr "Caddy"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy is a scalable server platform with automatic HTTPS, a fast and extensible multi-platform HTTP/1-2-3 web server."
+msgstr "Caddy는 자동 HTTPS를 갖춘 확장 가능한 서버 플랫폼으로, 빠르고 확장 가능한 멀티플랫폼 HTTP/1-2-3 웹 서버입니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Caddy Settings"
+msgstr "Caddy 설정"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Caddy Status"
+msgstr "Caddy 상태"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Cancel"
+msgstr "취소"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Certificate File Path"
+msgstr "인증서 파일 경로"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Clear Log"
+msgstr "로그 지우기"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration saved, validated and applied."
+msgstr "설정이 저장되고 검증되어 적용되었습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration validation failed. Nothing was applied and the running service is untouched."
+msgstr "설정 검증에 실패했습니다. 아무것도 적용되지 않았으며 실행 중인 서비스는 변경되지 않았습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "CPU"
+msgstr "CPU"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Current Version"
+msgstr "현재 버전"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Default Root Directory"
+msgstr "기본 루트"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Directory Browsing"
+msgstr "디렉터리 탐색"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Document Root"
+msgstr "문서 루트"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Documentation"
+msgstr "문서"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Domain"
+msgstr "도메인"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Downloading and verifying the new binary. This may take a few minutes, please wait…"
+msgstr "새 바이너리를 다운로드하고 검증하는 중입니다. 몇 분 정도 걸릴 수 있습니다. 잠시 기다려 주세요…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Downloads the official binary from the Caddy GitHub release, verifies the sha256 checksum and replaces it atomically. The old binary is kept if any step fails."
+msgstr "Caddy GitHub 릴리스에서 공식 바이너리를 다운로드하여 sha256을 검증한 뒤 원자적으로 교체합니다. 어느 단계에서든 실패하면 이전 바이너리가 유지됩니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enable Auth"
+msgstr "인증 사용"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enable HTTPS"
+msgstr "HTTPS 사용"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Enable Log"
+msgstr "로그 사용"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Enabled"
+msgstr "사용"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed to fetch"
+msgstr "가져오기 실패"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed to restart service: "
+msgstr "서비스 다시 시작 실패: "
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Failed to save configuration: "
+msgstr "설정 저장 실패: "
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Fallback root directory for static sites without their own root path."
+msgstr "자체 루트 경로가 없는 정적 사이트에 사용되는 대체 루트 디렉터리입니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Generated Caddyfile"
+msgstr "생성된 Caddyfile"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Install failed: %s"
+msgstr "설치 실패: %s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Installing…"
+msgstr "설치 중…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Latest Version"
+msgstr "최신 버전"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Listen Port"
+msgstr "수신 포트"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Log Data"
+msgstr "로그 데이터"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Logs"
+msgstr "로그"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Memory"
+msgstr "메모리"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "New version available"
+msgstr "새 버전 있음"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "No log data."
+msgstr "로그 데이터가 없습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "NOT RUNNING"
+msgstr "중지됨"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "One-click Upgrade"
+msgstr "원클릭 업그레이드"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Password"
+msgstr "비밀번호"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Private Key File Path"
+msgstr "개인 키 파일 경로"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Project URL"
+msgstr "프로젝트 URL"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Refresh"
+msgstr "새로고침"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Restart Service"
+msgstr "서비스 다시 시작"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Reverse Proxy"
+msgstr "리버스 프록시"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "RUNNING"
+msgstr "실행 중"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Service"
+msgstr "서비스"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Service restarted successfully."
+msgstr "서비스가 다시 시작되었습니다."
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Settings"
+msgstr "설정"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Site Entries"
+msgstr "사이트 항목"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Sites"
+msgstr "사이트"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Static Site"
+msgstr "정적 사이트"
+
+#: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
+msgid "Status"
+msgstr "상태"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Status refreshed."
+msgstr "상태가 새로고침되었습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The binary is verified and atomically replaced after upload. The service will be restarted."
+msgstr "업로드 후 검증하고 현재 바이너리를 원자적으로 교체합니다. 서비스가 다시 시작됩니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The service will be interrupted briefly during the upgrade."
+msgstr "업그레이드 중 서비스가 일시적으로 중단됩니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade"
+msgstr "업그레이드"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade Caddy"
+msgstr "Caddy 업그레이드"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade failed: %s"
+msgstr "업그레이드 실패: %s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrade successful."
+msgstr "업그레이드가 완료되었습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upgrading…"
+msgstr "업그레이드 중…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload Binary"
+msgstr "바이너리 업로드"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload Caddy Binary"
+msgstr "Caddy 바이너리 업로드"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload failed: %s"
+msgstr "업로드 실패: %s"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Upstream"
+msgstr "업스트림"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Uptime"
+msgstr "가동 시간"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Username"
+msgstr "사용자 이름"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Version"
+msgstr "버전"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Version Management"
+msgstr "버전 관리"
