@@ -1,16 +1,16 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\n"
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "All"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Are you sure you want to upgrade the Caddy binary to the latest official release?"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Automatic Certificate"
-msgstr ""
-
-#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
-msgid "Automatic HTTPS"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -92,6 +92,10 @@ msgstr ""
 msgid "Downloads the official binary from the Caddy GitHub release, verifies the sha256 checksum and replaces it atomically. The old binary is kept if any step fails."
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Duration"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Enable Auth"
 msgstr ""
@@ -107,6 +111,10 @@ msgstr ""
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Enabled"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Errors only (4xx/5xx)"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -130,6 +138,10 @@ msgstr ""
 msgid "Generated Caddyfile"
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Host"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Install failed: %s"
 msgstr ""
@@ -142,12 +154,12 @@ msgstr ""
 msgid "Latest Version"
 msgstr ""
 
-#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
-msgid "Listen Port"
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Log Data"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
-msgid "Log Data"
+msgid "Log Path"
 msgstr ""
 
 #: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
@@ -156,6 +168,10 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Memory"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Method"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -178,6 +194,18 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Path"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Pause Refresh"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Port"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Private Key File Path"
 msgstr ""
@@ -190,8 +218,20 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Requests"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Requires the domain to resolve to this device and ports 80/443 to be reachable."
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Restart Service"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Resume Refresh"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
@@ -201,6 +241,14 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "RUNNING"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Runtime Log"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Search (host / IP / path)"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -223,10 +271,15 @@ msgstr ""
 msgid "Sites"
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Source"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Static Site"
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 #: applications/luci-app-caddy-js/root/usr/share/luci/menu.d/luci-app-caddy-js.json
 msgid "Status"
 msgstr ""
@@ -235,12 +288,24 @@ msgstr ""
 msgid "Status refreshed."
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Success only (2xx)"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "The binary is verified and atomically replaced after upload. The service will be restarted."
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "The service will be interrupted briefly during the upgrade."
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Time"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Total %d requests (%d errors), showing the latest %d."
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -293,4 +358,8 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Version Management"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "View the original file in the terminal if you need the full content."
 msgstr ""

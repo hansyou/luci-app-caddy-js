@@ -12,52 +12,9 @@ const callSaveConfig = rpc.declare({
 	expect: { '': {} }
 });
 
-/* 表格列对齐：强制标准表格布局（覆盖 argon 的响应式 flex 表），表头/数据格同盒模型 */
+/* 全尺寸通用：输入框撑满、密码框 input+按钮强制同行 */
 const TABLE_CSS = `
-.cbi-tblsection { max-width: 1280px; margin: 0 auto; }
-.cbi-tblsection table.cbi-section-table {
-	display: table !important;
-	width: 100% !important;
-	table-layout: fixed !important;
-	border-collapse: collapse;
-}
-.cbi-tblsection table.cbi-section-table thead { display: table-header-group !important; }
-.cbi-tblsection table.cbi-section-table tbody { display: table-row-group !important; }
-.cbi-tblsection table.cbi-section-table tfoot { display: table-footer-group !important; }
-.cbi-tblsection tr.cbi-section-table-row,
-.cbi-tblsection tr.cbi-section-table-titles,
-.cbi-tblsection tr.cbi-section-table-filter {
-	display: table-row !important;
-	flex-wrap: nowrap !important;
-}
-.cbi-tblsection .th, .cbi-tblsection .td,
-.cbi-tblsection th.cbi-section-table-cell, .cbi-tblsection td.cbi-value-field,
-.cbi-tblsection td.cbi-section-table-cell {
-	display: table-cell !important;
-	flex: none !important;
-	padding: 7px 4px !important;
-	text-align: left !important;
-	vertical-align: middle !important;
-	box-sizing: border-box;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.cbi-tblsection .td[data-name="enabled"],
-.cbi-tblsection .td[data-name="tls"],
-.cbi-tblsection .td[data-name="auth"],
-.cbi-tblsection .td[data-name="browse"] {
-	padding-left: 2px !important;
-	padding-right: 2px !important;
-	text-align: center !important;
-}
-.cbi-tblsection input[type="checkbox"] {
-	width: 16px !important;
-	margin: 0 auto !important;
-	display: block;
-}
-.cbi-tblsection th.cbi-section-table-cell { white-space: normal; }
-.cbi-tblsection .td[data-title]::before,
-.cbi-tblsection .tr[data-title]::before { display: none !important; content: none !important; }
+.cbi-tblsection { width: 100%; }
 .cbi-tblsection td.cbi-value-field > div { width: 100%; box-sizing: border-box; }
 .cbi-tblsection input.cbi-input-text,
 .cbi-tblsection input.cbi-input-password,
@@ -68,7 +25,10 @@ const TABLE_CSS = `
 	box-sizing: border-box;
 	margin: 0 !important;
 }
-/* 密码框：input + 显示按钮同属 .control-group，强制 flex 同一行 */
+.cbi-tblsection input[type="checkbox"] {
+	width: 16px !important;
+	margin: 0 3px !important;
+}
 .cbi-tblsection td.cbi-value-field .control-group {
 	display: flex !important;
 	flex-wrap: nowrap !important;
@@ -87,16 +47,73 @@ const TABLE_CSS = `
 	margin: 0 0 0 2px !important;
 	white-space: nowrap;
 }
-.cbi-tblsection th.cbi-section-actions,
-.cbi-tblsection td.cbi-section-actions {
-	width: 110px;
-	white-space: nowrap;
-	text-align: center !important;
+@media screen and (min-width: 1281px) {
+	.cbi-tblsection table.cbi-section-table {
+		display: table !important;
+		width: 100% !important;
+		table-layout: fixed !important;
+		border-collapse: collapse;
+	}
+	.cbi-tblsection table.cbi-section-table thead { display: table-header-group !important; }
+	.cbi-tblsection table.cbi-section-table tbody { display: table-row-group !important; }
+	.cbi-tblsection table.cbi-section-table tfoot { display: table-footer-group !important; }
+	.cbi-tblsection tr.cbi-section-table-row,
+	.cbi-tblsection tr.cbi-section-table-titles,
+	.cbi-tblsection tr.cbi-section-table-filter {
+		display: table-row !important;
+		flex-wrap: nowrap !important;
+	}
+	.cbi-tblsection .th, .cbi-tblsection .td,
+	.cbi-tblsection th.cbi-section-table-cell, .cbi-tblsection td.cbi-value-field,
+	.cbi-tblsection td.cbi-section-table-cell {
+		display: table-cell !important;
+		flex: none !important;
+		padding: 7px 4px !important;
+		text-align: left !important;
+		vertical-align: middle !important;
+		box-sizing: border-box;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.cbi-tblsection th.cbi-section-table-cell { white-space: normal; }
+	.cbi-tblsection .td[data-title]::before,
+	.cbi-tblsection .tr[data-title]::before { display: none !important; content: none !important; }
+	.cbi-tblsection .td[data-name="enabled"],
+	.cbi-tblsection .td[data-name="tls"],
+	.cbi-tblsection .td[data-name="auth"],
+	.cbi-tblsection .td[data-name="browse"] {
+		padding-left: 2px !important;
+		padding-right: 2px !important;
+		text-align: center !important;
+	}
+	.cbi-tblsection input[type="checkbox"] {
+		margin: 0 auto !important;
+		display: block;
+	}
+	.cbi-tblsection th.cbi-section-actions,
+	.cbi-tblsection td.cbi-section-actions {
+		width: 110px;
+		white-space: nowrap;
+		text-align: center !important;
+	}
+}
+@media screen and (max-width: 1280px) {
+	/* 手机/平板：交还主题的响应式堆叠布局（每格带标签、可换行），
+	   仅清除桌面遗留的固定列宽 */
+	.cbi-tblsection .th, .cbi-tblsection .td,
+	.cbi-tblsection th.cbi-section-table-cell, .cbi-tblsection td.cbi-value-field,
+	.cbi-tblsection td.cbi-section-table-cell {
+		width: auto !important;
+	}
+	.cbi-tblsection th.cbi-section-actions,
+	.cbi-tblsection td.cbi-section-actions {
+		width: auto !important;
+	}
 }
 `;
 
 
-const UI_BUILD = 'UI build 2026-12-02.3';
+const UI_BUILD = 'UI build 2026-12-03.1';
 
 return view.extend({
 	map: null,
@@ -181,11 +198,16 @@ return view.extend({
 		o.width = '36px';
 
 		o = s.option(form.Value, 'domain', _('Domain'));
-		o.width = '20%';
+		o.width = '16%';
+
+		o = s.option(form.Value, 'port', _('Port'));
+		o.datatype = 'port';
+		o.placeholder = '8080 / 8443';
+		o.width = '64px';
 
 		o = s.option(form.Value, 'upstream', _('Upstream'));
 		o.rmempty = false;
-		o.width = '26%';
+		o.width = '22%';
 
 		this.addCommonOptions(s);
 
@@ -207,10 +229,15 @@ return view.extend({
 		o.width = '36px';
 
 		o = s.option(form.Value, 'domain', _('Domain'));
-		o.width = '18%';
+		o.width = '15%';
+
+		o = s.option(form.Value, 'port', _('Port'));
+		o.datatype = 'port';
+		o.placeholder = '8080 / 8443';
+		o.width = '64px';
 
 		o = s.option(form.Value, 'static_root', _('Document Root'));
-		o.width = '24%';
+		o.width = '20%';
 
 		o = s.option(form.Flag, 'browse', _('Directory Browsing'));
 		o.default = o.disabled;

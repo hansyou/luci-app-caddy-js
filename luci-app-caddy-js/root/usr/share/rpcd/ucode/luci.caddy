@@ -283,7 +283,6 @@ const methods = {
 		call: function() {
 			try {
 				let bin = uci_get('bin_dir', BIN_DEFAULT);
-				let port = uci_get('listen_port', '80');
 				let version = uci_get('version', '');
 
 				let pidstr = trim(run([ 'pidof', 'caddy' ]).out);
@@ -298,7 +297,7 @@ const methods = {
 				}
 
 				if (pidstr == '')
-					return { running: false, version: version, port: port };
+					return { running: false, version: version };
 
 				let pid = split(pidstr, ' ')[0];
 
@@ -341,8 +340,7 @@ const methods = {
 					version: version,
 					uptime: uptime,
 					cpu: cpu,
-					mem: mem,
-					port: port
+					mem: mem
 				};
 			} catch (e) {
 				return { error: String(e) };
@@ -354,8 +352,16 @@ const methods = {
 		call: function() {
 			try {
 				let log_dir = uci_get('log_dir', LOG_DEFAULT);
-				let content = readfile(log_dir);
-				return { log: (content == null) ? '' : content };
+				/* 只取尾部 300KB：日志会滚动到 1MB×5，全量回传浪费 */
+				let content = '';
+				let tail = run([ 'tail', '-c', '307200', log_dir ]);
+				if (tail.code == 0) {
+					content = tail.out;
+				} else {
+					let c = readfile(log_dir);
+					content = (c == null) ? '' : c;
+				}
+				return { log: content, path: log_dir };
 			} catch (e) {
 				return { error: String(e) };
 			}

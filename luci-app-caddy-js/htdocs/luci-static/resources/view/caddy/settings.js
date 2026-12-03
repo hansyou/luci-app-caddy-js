@@ -18,16 +18,19 @@ const callGeneratedConfig = rpc.declare({
 	expect: { '': {} }
 });
 
-/* 表单布局：内容居中 + 标签列定宽右对齐 + 输入框列对齐（覆盖 argon 写死的 17rem 宽度） */
+/* 全尺寸通用：无宽度上限，与其他页面一致自适应伸缩 */
 const FORM_CSS = `
-.cbi-map {
-	max-width: 1080px;
-	margin: 0 auto;
-}
 div.cbi-value {
 	display: flex !important;
 	align-items: center;
 	margin: 8px 0;
+}
+/* 依赖隐藏必须压过上面的 flex：LuCI 用 hidden 类/属性/行内样式隐藏依赖行 */
+div.cbi-value[hidden],
+div.cbi-value.hidden,
+div.cbi-value[style*="display:none"],
+div.cbi-value[style*="display: none"] {
+	display: none !important;
 }
 div.cbi-value-title {
 	flex: 0 0 180px;
@@ -46,14 +49,14 @@ div.cbi-value-field input[type="password"],
 div.cbi-value-field select {
 	width: 100% !important;
 	min-width: 0 !important;
-	max-width: 420px !important;
+	max-width: 640px !important;
 	box-sizing: border-box;
 }
 div.cbi-value-field .control-group {
 	display: flex !important;
 	flex-wrap: nowrap !important;
 	align-items: center;
-	max-width: 420px;
+	max-width: 640px;
 }
 div.cbi-value-field .control-group input {
 	flex: 1 1 auto !important;
@@ -66,13 +69,29 @@ div.cbi-value-field .control-group .cbi-button {
 	width: auto !important;
 	margin: 0 0 0 2px !important;
 }
-div.cbi-value-field input[type="checkbox"] {
-	width: 16px !important;
+@media screen and (max-width: 600px) {
+	/* 手机：标签在上、字段占满宽 */
+	div.cbi-value {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	div.cbi-value-title {
+		width: 100% !important;
+		min-width: 0 !important;
+		flex: none !important;
+		text-align: left !important;
+		padding-right: 0 !important;
+	}
+	div.cbi-value-field input[type="text"],
+	div.cbi-value-field input[type="password"],
+	div.cbi-value-field select {
+		max-width: none !important;
+	}
 }
 `;
 
 
-const UI_BUILD = 'UI build 2026-12-02.3';
+const UI_BUILD = 'UI build 2026-12-03.8';
 
 return view.extend({
 	map: null,
@@ -132,16 +151,8 @@ return view.extend({
 		o.rmempty = false;
 		o.default = o.disabled;
 
-		o = s.option(form.Value, 'listen_port', _('Listen Port'));
-		o.datatype = 'port';
-		o.default = '80';
-		o.rmempty = false;
-
-		o = s.option(form.Flag, 'auto_https', _('Automatic HTTPS'));
-		o.default = o.enabled;
-		o.rmempty = false;
-
-		o = s.option(form.Flag, 'auto_cert', _('Automatic Certificate'));
+		o = s.option(form.Flag, 'auto_cert', _('Automatic Certificate'),
+			_('Requires the domain to resolve to this device and ports 80/443 to be reachable.'));
 		o.default = o.enabled;
 		o.rmempty = false;
 

@@ -92,21 +92,27 @@ function render_site(s, st) {
 	let domain = sval(s.domain);
 	/* HTTPS 默认开启：未显式填 '0' 即视为启用——自定义证书模式下站点自动携带证书 */
 	let tls_on = (sval(s.tls) != '0');
+
+	/* 每站点独立端口：留空时 HTTPS 条目默认 8443，其余默认 8080 */
+	let port = sval(s.port);
+	if (port == '') {
+		port = (tls_on && domain != '') ? '8443' : '8080';
+	} else {
+		check(port, CH_PORT, '站点 ' + name + ' port');
+		let pnum = int(port);
+		if (pnum < 1 || pnum > 65535)
+			fail('站点 ' + name + ': port 超出范围: ' + port);
+	}
+
 	let addr;
 	if (domain != '') {
 		if (index(domain, '*') >= 0)
 			fail('站点 ' + name + ': 暂不支持通配域名');
 		check(domain, CH_DOMAIN, '站点 ' + name + ' domain');
-		if (tls_on) {
-			if (!st.auto_https && st.auto_cert)
-				fail('站点 ' + name + ': 已关闭自动 HTTPS 时无法使用自动证书签发，请在设置中关闭「自动证书」并配置自定义证书');
-			addr = st.auto_https ? domain : (domain + ':' + st.listen_port);
-		} else {
-			addr = 'http://' + domain + ':' + st.listen_port;
-		}
+		addr = tls_on ? (domain + ':' + port) : ('http://' + domain + ':' + port);
 	} else {
 		/* 无域名站点无法使用 HTTPS/SNI，固定通配明文监听 */
-		addr = ':' + st.listen_port;
+		addr = ':' + port;
 	}
 
 	let label = (domain != '') ? domain : name;
@@ -152,21 +158,15 @@ function render_site(s, st) {
 
 function render(ctx) {
 	let st = {
-		listen_port: opt(ctx, 'listen_port', '80'),
 		data_dir: opt(ctx, 'data_dir', '/mnt'),
 		log_on: is_on(opt(ctx, 'log', '1')),
 		log_dir: opt(ctx, 'log_dir', '/tmp/caddy/requests.log'),
 		bin: opt(ctx, 'bin_dir', '/usr/bin/caddy'),
-		auto_https: is_on(opt(ctx, 'auto_https', '1')),
 		auto_cert: is_on(opt(ctx, 'auto_cert', '1')),
 		tls_cert: opt(ctx, 'tls_cert', ''),
 		tls_key: opt(ctx, 'tls_key', '')
 	};
 
-	check(st.listen_port, CH_PORT, 'listen_port');
-	let port_num = int(st.listen_port);
-	if (port_num < 1 || port_num > 65535)
-		fail('listen_port 超出范围: ' + st.listen_port);
 	check(st.data_dir, CH_PATH, 'data_dir');
 	check(st.log_dir, CH_PATH, 'log_dir');
 	check(st.bin, CH_PATH, 'bin_dir');
@@ -185,18 +185,8 @@ function render(ctx) {
 	push(out, '# ========== 全局配置 ==========');
 	push(out, '{');
 	push(out, '\tadmin off');
-	if (!st.auto_https) {
-		push(out, '\t# 禁用自动 HTTPS（阻止 Caddy 自动监听 80/443）');
+	if (!st.auto_cert)
 		push(out, '\tauto_https off');
-		push(out, '\t# 禁用默认的 HTTP 端口（80）');
-		push(out, '\thttp_port 0');
-		push(out, '\t# 禁用默认的 HTTPS 端口（443）');
-		push(out, '\thttps_port 0');
-	}
-	if (!st.auto_cert) {
-		push(out, '\t# 关闭 ACME 证书自动管理（使用自定义证书）');
-		push(out, '\tacme_ca none');
-	}
 	push(out, '}');
 	push(out, '');
 
@@ -204,19 +194,12 @@ function render(ctx) {
 	push(out, '# ========== 通用片段 ==========');
 	push(out, '(common) {');
 	push(out, '\theader {');
-	push(out, '\t\t# 隐藏 Caddy 版本号');
 	push(out, '\t\t-Server');
-	push(out, '\t\t# 强制浏览器以后只走 HTTPS');
 	push(out, '\t\tStrict-Transport-Security "max-age=31536000; includeSubDomains; preload"');
-	push(out, '\t\t# 禁止浏览器猜测响应内容类型');
 	push(out, '\t\tX-Content-Type-Options "nosniff"');
-	push(out, '\t\t# 防止页面被别人的站点用 <iframe> 嵌进去，启用会导致 PVE 无法看到终端');
-	push(out, '\t\t# X-Frame-Options "DENY"');
 	push(out, '\t}');
-	push(out, '\t# 启用压缩传输');
 	push(out, '\tencode gzip');
 	if (st.log_on) {
-		push(out, '\t# 访问日志');
 		push(out, '\tlog {');
 		push(out, '\t\toutput file ' + st.log_dir + ' {');
 		push(out, '\t\t\troll_size     1MiB');

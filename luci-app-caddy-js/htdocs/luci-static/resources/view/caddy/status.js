@@ -59,7 +59,7 @@ function renderStatus(st) {
 }
 
 
-const UI_BUILD = 'UI build 2026-12-02.3';
+const UI_BUILD = 'UI build 2026-12-03.1';
 
 return view.extend({
 	statusData: {},

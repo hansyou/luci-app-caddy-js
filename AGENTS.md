@@ -61,21 +61,20 @@ luci-app-caddy-js/
 ```uci
 config caddy 'main'                    # 全局段
     option enabled '0'
-    option listen_port '80'            # 主监听端口
     option data_dir '/mnt'             # 默认静态根目录
     option log '1'
     option log_dir '/tmp/caddy/requests.log'
     option bin_dir '/usr/bin/caddy'
     option version ''                  # 当前已安装版本（升级时写入）
-    option auto_https '1'              # 自动 HTTPS：0 = auto_https off + http_port 0 + https_port 0（不碰 80/443）
-    option auto_cert '1'               # 自动证书：0 = acme_ca none + 强制自定义证书（tls_cert/tls_key 必填）
+    option auto_cert '1'               # 单开关：1 = ACME 自动证书（80/443）；0 = 自定义证书模式（生成 auto_https off、站点走 listen_port + custom-cert，tls_cert/tls_key 必填）
     option tls_cert ''                 # 自定义证书路径（PEM）
     option tls_key ''                  # 自定义私钥路径（PEM）
 
 config proxy_site 'blog'               # 每个站点一个匿名/named section
     option type 'reverse_proxy'        # reverse_proxy | static
     option enabled '1'
-    option domain 'blog.example.com'   # 空 = 通配（按 listen_port 监听）
+    option domain 'blog.example.com'   # 空 = 通配明文（按本条目 port 监听）
+    option port '8443'                 # 每站点独立端口；留空默认：HTTPS 8443 / 其余 8080
     option upstream '192.168.1.10:8080'# type=reverse_proxy
     option static_root '/mnt/www/blog' # type=static
     option browse '0'                  # type=static 时目录浏览
@@ -116,7 +115,7 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
 
 ```
 # ========== 全局配置 ==========
-{ admin off [+ auto_https off/http_port 0/https_port 0] [+ acme_ca none] }
+{ admin off [+ auto_https off] }      # auto_https off 仅在 auto_cert=0（自定义证书模式）生成
 # ========== 通用片段 ==========
 (common) { header{...} encode gzip [log{...}] }      # 恒定包含；log 跟随 main.log 开关
 # ========== 证书片段 ==========
@@ -127,20 +126,22 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
 
 站点地址规则（**HTTPS 默认开启**：`tls` 未显式填 `0` 即视为启用，自定义证书模式下站点自动携带证书）：
 
-| 条目 | auto_https=1 | auto_https=0 |
-|------|--------------|--------------|
-| 有域名 + HTTPS | `域名`（80/443，自动 HTTPS） | `域名:listen_port`（import custom-cert） |
-| 有域名 + 显式关闭 HTTPS | `http://域名:listen_port` | `http://域名:listen_port` |
-| 无域名 | `:listen_port`（忽略 HTTPS 标志，通配明文） | 同左 |
+| 条目 | auto_cert=1（自动证书） | auto_cert=0（自定义证书） |
+|------|--------------------------|---------------------------|
+| 有域名 + HTTPS | `域名:端口`（ACME 自动 HTTPS，验证走 80/443） | `域名:端口`（import custom-cert） |
+| 有域名 + 显式关闭 HTTPS | `http://域名:端口` | `http://域名:端口` |
+| 无域名 | `:端口`（忽略 HTTPS 标志，通配明文） | 同左 |
 
-约束：auto_cert=0 时 `tls_cert`/`tls_key` 必填（页面与生成器双重强制）；auto_https=0 且 auto_cert=1 时存在 HTTPS 站点 → 报错（ACME 需要 80/443，组合不可行）；`import custom-cert` 仅在 有域名 + HTTPS + auto_cert=0 时生成。
+端口规则：每站点独立 `port` 字段（设置页不再有全局监听端口）；留空时按条目生效形态取默认——HTTPS 条目（有域名）8443，其余 8080。
+
+约束：auto_cert=0 时 `tls_cert`/`tls_key` 必填（页面与生成器双重强制）；`import custom-cert` 仅在 有域名 + HTTPS + auto_cert=0 时生成。
 
 ## 6. RPC 层设计（`luci.caddy`）
 
 | 方法 | 用途 | 备注 |
 |------|------|------|
 | `get_status` | 运行状态/版本/uptime/CPU/内存 | CPU/内存改读 `/proc/<pid>/stat`、`/proc/<pid>/status`，弃用 `top\|grep`；CPU 为运行时长内的均值占用 |
-| `get_log` / `clear_log` | 日志读取/清空 | 沿用；`stop_service` 不再删除日志文件 |
+| `get_log` / `clear_log` | 日志读取/清空 | `get_log` 返回尾部 300KB（`tail -c`）+ `path` 字段；前端负责结构化展示（请求日志表格 + 运行日志，兼容 2.11 嵌套 `request.*` 与旧扁平格式） |
 | `validate` | 重新生成临时文件并执行校验 | 不落盘、不生效，排障/预检用 |
 | `save_config` | 执行 §5 完整事务 | 前端唯一保存入口 |
 | `get_latest_version` | GitHub `releases/latest` | 结果本地缓存 24h（缓存文件内含时间戳）；超时/失败返回"获取失败"，不阻塞页面 |
@@ -185,8 +186,8 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
 实现与计划的偏差（均已与目标语义一致，记录备查）：
 
 1. **临时文件路径**：§5 流程图已更新为 `/etc/caddy/Caddyfile.gen`（与目标 `/etc/caddy/Caddyfile` 同目录，`rename()` 才是真正原子替换）。
-2. **listen_port 默认 `80`**：按 §4 schema 落实。注意与 uhttpd 的 80 端口冲突——设置页已加防火墙只读提示；冲突时 caddy 启动失败，改端口即可。
-3. **Caddyfile 语法与结构**：认证使用 `basic_auth`（Caddy ≥ 2.8，官方二进制均为 2.8+）；全局块恒含 `admin off`（D4）。输出按 §5.1 分节（全局配置 → 通用片段 `(common)`（含 header/encode gzip/log）→ 证书片段 `(custom-cert)` → 依次站点），站点统一 `import common`，自定义证书模式下 `import custom-cert`。
+2. **端口**：已由全局 `listen_port` 改为**每站点 `port`**（留空默认 HTTPS 8443 / 其余 8080）。与 uhttpd 的 80/443 冲突时 caddy 起不来，改站点端口即可。
+3. **Caddyfile 语法与结构**：认证使用 `basic_auth`（Caddy ≥ 2.8，官方二进制均为 2.8+）；全局块恒含 `admin off`（D4），自定义证书模式再加 `auto_https off`。**`http_port 0`/`https_port 0`/`acme_ca none` 经分析为冗余配置，已移除**（auto_https off 后无自动监听/ACME 可禁；`auto_https`/`auto_cert` 双开关合并为 `auto_cert` 单开关统一控制）。输出按 §5.1 分节（全局配置 → 通用片段 `(common)`（含 header/encode gzip/log）→ 证书片段 `(custom-cert)` → 依次站点），站点统一 `import common`，自定义证书模式下 `import custom-cert`。**注释只保留 `# ==========` 分节横幅**，不生成块内细粒度注释。
 4. **ucitrack**：不注册 ucitrack——保存事务自行 commit + reload，ucitrack 会造成双重 reload（D4 的 reload 是 stop+start，有秒级中断）。
 5. **配置迁移**：Makefile 的 conffiles 含 `/etc/config/caddy`；`preinst` 将其备份到 `/etc/caddy/uci_caddy_backup`，`uci-defaults` 按 live → 备份 → `caddy-opkg` 三个来源探测历史配置格式（特征字段 `port`/`cmd`），迁移完成后清理备份避免二次迁移。
 6. **生成器宽容度**：空条目（刚添加未配置）跳过不报错，非法值严格报错——配合 LuCI「添加即暂存」的行为，避免半成品条目阻断服务启动。
@@ -204,6 +205,10 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
     - **`join(sep, array)` 参数顺序与 JS 相反**（分隔符在前）；`split/substr/index/replace/trim/sprintf/push` 均为 JS 习惯顺序，已逐一实测。
     - **`#` 不是注释**！ucode 只支持 `//` 和 `/* */`；shebang 行（`#!`）除外。写 `#` 注释会直接语法错误、脚本静默加载失败（前端表现为所有 RPC 报错）。
     - 排查口诀：`ubus -v list luci.caddy` 看对象是否注册 → `ucode /usr/share/rpcd/ucode/luci.caddy` 看语法 → `logread` 看 rpcd 报错。
+14. **前端布局策略（argon 主题适配）**：
+    - 页面无固定宽度上限（与主题其他页一致自适应伸缩）。断点与 argon 对齐：**≥1281px** 强制表格布局 + 显式列宽（表头/输入框对齐、勾选列紧凑）；**≤1280px** 交还主题的响应式堆叠（每格带 data-title 标签、可换行），仅清除桌面遗留的内联列宽。
+    - 密码框 DOM 为 `div.control-group > input.cbi-input-password(type=text) + button`——**不是** `input[type=password]`，样式必须按类名选中并用 flex 强制 input 与显示按钮同行。
+    - 资源 URL 的 `?v=` 取自 `version.luciversion`（LuCI 版本，**永不变化**）：部署新前端后浏览器可能继续用缓存，需硬刷新。页面右下角常驻 **UI build** 标记用于识别实际运行的前端版本。
 
 ## 10. 工程约束（沿用全局规则）
 
