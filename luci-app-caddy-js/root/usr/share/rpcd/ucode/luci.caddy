@@ -113,13 +113,14 @@ function fetch_url(url, dest) {
 	run([ 'mkdir', '-p', TMPDIR ]);
 	unlink(dest);
 
-	let attempts = [
-		[ 'curl', '-sL', '--connect-timeout', '10', '-m', '180', '-o', dest, url ],
-		[ 'curl', '-sL', '--connect-timeout', '10', '-m', '180', '-x', 'http://10.0.0.1:7890', '-o', dest, url ],
-		[ 'curl', '-sL', '--connect-timeout', '10', '-m', '180', '-x', 'http://127.0.0.1:7890', '-o', dest, url ],
-		[ 'uclient-fetch', '-q', '-O', dest, url ],
-		[ 'wget', '-q', '-T', '120', '-O', dest, url ]
-	];
+	/* 代理可选（UCI proxy）：配置了先走代理，否则纯直连；不硬编码任何代理地址 */
+	let proxy = uci_get('proxy', '');
+	let attempts = [];
+	if (proxy != '')
+		push(attempts, [ 'curl', '-sL', '--connect-timeout', '5', '-m', '180', '-x', proxy, '-o', dest, url ]);
+	push(attempts, [ 'curl', '-sL', '--connect-timeout', '5', '-m', '180', '-o', dest, url ]);
+	push(attempts, [ 'uclient-fetch', '-q', '-T', '30', '-O', dest, url ]);
+	push(attempts, [ 'wget', '-q', '-T', '30', '-O', dest, url ]);
 
 	for (let argv in attempts) {
 		let r = run(argv);
@@ -276,6 +277,137 @@ function activate_binary(src) {
 	return { success: true, version: ver, output: trim(check.out) };
 }
 
+/* ---------- acme.sh 自动证书（AGENTS.md §11） ---------- */
+
+const ACME_HOME = '/etc/caddy/acme';
+const ACME_SH = '/etc/caddy/acme/acme.sh';
+const ACME_UPLOAD = '/tmp/caddy/acme-upload';
+const ACME_CACHE = '/tmp/caddy/acme_latest';
+const ACME_API = 'https://api.github.com/repos/acmesh-official/acme.sh/releases/latest';
+const ACME_DL = 'https://github.com/acmesh-official/acme.sh/archive/refs/tags/';
+const CERT_DIR = '/etc/caddy/certs';
+
+function is_digits(t) {
+	if (t == '')
+		return false;
+	for (let i = 0; i < length(t); i++)
+		if (index('0123456789', substr(t, i, 1)) < 0)
+			return false;
+	return true;
+}
+
+function acme_version() {
+	let r = run([ ACME_SH, '--version' ]);
+	if (r.code != 0)
+		return '';
+	for (let tok in split(replace(trim(r.out), '\n', ' '), ' ')) {
+		let t = (index(tok, 'v') == 0) ? substr(tok, 1) : tok;
+		let parts = split(t, '.');
+		if (length(parts) >= 2 && is_digits(parts[0]) && is_digits(parts[1]))
+			return t;
+	}
+	return '';
+}
+
+function acme_deps() {
+	return {
+		curl: run_sh('command -v curl >/dev/null').code == 0,
+		openssl: run_sh('command -v openssl >/dev/null').code == 0
+	};
+}
+
+function acme_certs() {
+	let out = [];
+	let ls = run([ 'ls', CERT_DIR ]);
+	for (let f in split(ls.out, '\n')) {
+		f = trim(f);
+		if (f == '' || rindex(f, '.crt') != length(f) - 4)
+			continue;
+		let path = CERT_DIR + '/' + f;
+		let info = { file: path, domain: substr(f, 0, length(f) - 4), expires: '-' };
+		let x = run_sh('openssl x509 -in ' + sq(path) + ' -noout -enddate -subject 2>/dev/null');
+		for (let line in split(x.out, '\n')) {
+			if (index(line, 'notAfter=') == 0)
+				info.expires = trim(substr(line, 9));
+			else if (index(line, 'subject') == 0) {
+				let p = index(line, 'CN');
+				if (p >= 0)
+					info.domain = trim(replace(replace(substr(line, p + 2), '=', ''), ' ', ''));
+			}
+		}
+		push(out, info);
+	}
+	return out;
+}
+
+function acme_latest() {
+	let cached = readfile(ACME_CACHE);
+	if (cached != null) {
+		let parts = split(trim(cached), ' ');
+		if (length(parts) >= 2 && (time() - int(parts[0])) < CACHE_TTL && parts[1] != '')
+			return { ok: true, version: parts[1] };
+	}
+	if (!fetch_url(ACME_API, TMPDIR + '/acme_latest.json'))
+		return { ok: false, error: '获取 acme.sh 最新版本失败：网络不可达' };
+	let body = readfile(TMPDIR + '/acme_latest.json');
+	let ver = extract_tag((body == null) ? '' : body);
+	if (index(ver, 'v') == 0)
+		ver = substr(ver, 1);
+	if (ver == '')
+		return { ok: false, error: '解析 acme.sh 版本号失败' };
+	writefile(ACME_CACHE, time() + ' ' + ver);
+	return { ok: true, version: ver };
+}
+
+function acme_env() {
+	let proxy = uci_get('proxy', '');
+	if (proxy == '')
+		return '';
+	return 'http_proxy=' + sq(proxy) + ' https_proxy=' + sq(proxy) + ' ';
+}
+
+/* 后台申请任务：写状态文件，成功后重启（init.d 会重新生成+校验+启动） */
+const ACME_TASK_STATUS = '/tmp/caddy/acme-task.status';
+const ACME_LOG = '/tmp/caddy/acme-task.log';
+
+function acme_task_status() {
+	let raw = readfile(ACME_TASK_STATUS);
+	if (raw == null)
+		return { state: 'none', message: '' };
+	let t = trim(raw);
+	if (t == '')
+		return { state: 'none', message: '' };
+	let sp = index(t, ' ');
+	return { state: (sp < 0) ? t : substr(t, 0, sp), message: (sp < 0) ? '' : trim(substr(t, sp + 1)) };
+}
+
+function acme_task(base, ca, token, email) {
+	let crt = CERT_DIR + '/' + base + '.crt';
+	let key = CERT_DIR + '/' + base + '.key';
+	let penv = acme_env();
+	let script = [
+		'#!/bin/sh',
+		'echo pending > ' + sq(ACME_TASK_STATUS),
+		penv + 'CF_Token=' + sq(token) + ' ' + sq(ACME_SH) +
+			' --issue --dns dns_cf -d ' + sq(base) + ' -d ' + sq('*.' + base) +
+			' --server ' + sq(ca) + ' --accountemail ' + sq(email) +
+			' --home ' + sq(ACME_HOME),
+		penv + sq(ACME_SH) + ' --install-cert -d ' + sq(base) +
+			' --home ' + sq(ACME_HOME) +
+			' --fullchain-file ' + sq(crt) + ' --key-file ' + sq(key) +
+			' --reloadcmd ' + sq('/etc/init.d/caddy reload'),
+		'if [ -s ' + sq(crt) + ' ] && [ -s ' + sq(key) + ' ]; then',
+		'  echo ok > ' + sq(ACME_TASK_STATUS),
+		'  /etc/init.d/caddy restart',
+		'else',
+		'  echo "failed: acme.sh 申请失败，详见 acme.sh 日志" > ' + sq(ACME_TASK_STATUS),
+		'fi'
+	];
+	writefile('/tmp/caddy/acme-task.sh', join('\n', script) + '\n');
+	run([ 'chmod', '755', '/tmp/caddy/acme-task.sh' ]);
+	run_sh('sh /tmp/caddy/acme-task.sh > ' + sq(ACME_LOG) + ' 2>&1 &');
+}
+
 /* ---------- RPC 方法 ---------- */
 
 const methods = {
@@ -400,6 +532,22 @@ const methods = {
 	save_config: {
 		call: function() {
 			try {
+				/* acme.sh DNS 模式且证书未就绪：先提交配置，后台申请，成功后自动生效 */
+				let base = uci_get('acme_base_domain', '');
+				if (uci_get('auto_cert', '1') == '1' && uci_get('acme_method', 'caddy') == 'dns' && base != '') {
+					let crt = CERT_DIR + '/' + base + '.crt';
+					let key = CERT_DIR + '/' + base + '.key';
+					if (stat(crt) == null || stat(key) == null) {
+						let task = acme_task_status();
+						if (task.state != 'pending') {
+							commit_uci();
+							acme_task(base, uci_get('acme_ca', 'zerossl'),
+								uci_get('acme_token', ''), uci_get('acme_email', ''));
+						}
+						return { success: true, pending: true, message: '证书申请中，完成后自动生效' };
+					}
+				}
+
 				let res = gen_and_validate();
 				if (!res.ok) {
 					revert_uci();
@@ -529,6 +677,157 @@ const methods = {
 				let act = activate_binary(src);
 				unlink(src);
 				return act;
+			} catch (e) {
+				return { success: false, error: String(e) };
+			}
+		}
+	},
+
+	/* ---- acme.sh（AGENTS.md §11） ---- */
+
+	acme_status: {
+		call: function() {
+			try {
+				let installed = stat(ACME_SH) != null;
+				return {
+					installed: installed,
+					version: installed ? acme_version() : '',
+					deps: acme_deps(),
+					certs: acme_certs(),
+					task: acme_task_status()
+				};
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	acme_latest_version: {
+		call: function() {
+			try {
+				let res = acme_latest();
+				return res.ok ? { latest: res.version } : { error: res.error };
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	acme_issue: {
+		call: function() {
+			try {
+				let base = uci_get('acme_base_domain', '');
+				let ca = uci_get('acme_ca', 'zerossl');
+				let token = uci_get('acme_token', '');
+				let email = uci_get('acme_email', '');
+				if (base == '' || token == '' || email == '')
+					return { success: false, error: '请先填写通配基础域、Cloudflare API Token 与注册邮箱' };
+				if (stat(ACME_SH) == null)
+					return { success: false, error: 'acme.sh 未安装，请先在状态页安装' };
+				let deps = acme_deps();
+				if (!deps.curl || !deps.openssl)
+					return { success: false, error: '缺少依赖，请安装 ' + (deps.curl ? '' : 'curl ') + (deps.openssl ? '' : 'openssl') };
+				run([ 'mkdir', '-p', CERT_DIR ]);
+				let crt = CERT_DIR + '/' + base + '.crt';
+				let key = CERT_DIR + '/' + base + '.key';
+
+				let penv = acme_env();
+				let issue = run_sh(penv + 'CF_Token=' + sq(token) + ' ' + sq(ACME_SH) +
+					' --issue --dns dns_cf -d ' + sq(base) + ' -d ' + sq('*.' + base) +
+					' --server ' + sq(ca) + ' --accountemail ' + sq(email) +
+					' --home ' + sq(ACME_HOME));
+				let inst = run_sh(penv + sq(ACME_SH) + ' --install-cert -d ' + sq(base) +
+					' --home ' + sq(ACME_HOME) +
+					' --fullchain-file ' + sq(crt) + ' --key-file ' + sq(key) +
+					' --reloadcmd ' + sq('/etc/init.d/caddy reload'));
+
+				if (stat(crt) == null || stat(key) == null)
+					return { success: false, error: '证书申请失败', output: trim(issue.out) + '\n' + trim(inst.out) };
+				return { success: true, domain: base, output: trim(inst.out) };
+			} catch (e) {
+				return { success: false, error: String(e) };
+			}
+		}
+	},
+
+	acme_log: {
+		call: function() {
+			try {
+				let t = acme_task_status();
+				let content = '';
+				let tail = run([ 'tail', '-c', '102400', ACME_LOG ]);
+				if (tail.code == 0)
+					content = tail.out;
+				return { log: content, path: ACME_LOG, state: t.state, message: t.message };
+			} catch (e) {
+				return { error: String(e) };
+			}
+		}
+	},
+
+	acme_renew: {
+		call: function() {
+			try {
+				let base = uci_get('acme_base_domain', '');
+				if (base == '')
+					return { success: false, error: '未配置通配基础域' };
+				if (stat(ACME_SH) == null)
+					return { success: false, error: 'acme.sh 未安装' };
+				let r = run_sh(acme_env() + sq(ACME_SH) + ' --renew -d ' + sq(base) + ' --home ' + sq(ACME_HOME));
+				return { success: r.code == 0, output: trim(r.out) };
+			} catch (e) {
+				return { success: false, error: String(e) };
+			}
+		}
+	},
+
+	acme_install: {
+		call: function() {
+			try {
+				run([ 'mkdir', '-p', ACME_HOME ]);
+				let src = '';
+				if (stat(ACME_UPLOAD) != null) {
+					src = ACME_UPLOAD;
+				} else {
+					let res = acme_latest();
+					if (!res.ok)
+						return { success: false, error: res.error };
+					let tgz = '/tmp/caddy/acme-latest.tar.gz';
+					if (!fetch_url(ACME_DL + res.version + '.tar.gz', tgz))
+						return { success: false, error: '下载 acme.sh 失败' };
+					src = tgz;
+				}
+
+				/* 归档安装（cp 覆盖，保留账户/域名状态）或单脚本安装 */
+				let list = run([ 'tar', '-tzf', src ]);
+				if (list.code == 0) {
+					let tmp = '/tmp/caddy/acme-extract';
+					run([ 'rm', '-rf', tmp ]);
+					run([ 'mkdir', '-p', tmp ]);
+					if (run([ 'tar', '-xzf', src, '-C', tmp ]).code != 0)
+						return { success: false, error: '解包失败' };
+					let sub = '';
+					let lsd = run([ 'ls', tmp ]);
+					for (let d in split(lsd.out, '\n')) {
+						d = trim(d);
+						if (index(d, 'acme.sh') == 0) {
+							sub = tmp + '/' + d;
+							break;
+						}
+					}
+					if (sub == '')
+						return { success: false, error: '归档内容异常' };
+					run_sh('cp -rf ' + sq(sub + '/.') + ' ' + sq(ACME_HOME) + '/');
+				} else {
+					run([ 'cp', src, ACME_SH ]);
+				}
+				run([ 'chmod', '755', ACME_SH ]);
+
+				let ver = acme_version();
+				if (ver == '')
+					return { success: false, error: 'acme.sh 安装后无法运行' };
+				unlink(ACME_UPLOAD);
+				return { success: true, version: ver };
 			} catch (e) {
 				return { success: false, error: String(e) };
 			}

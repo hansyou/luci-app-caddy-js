@@ -17,8 +17,14 @@ const callClearLog = rpc.declare({
 	expect: { '': {} }
 });
 
-const UI_BUILD = 'UI build 2026-12-03.4';
-const MAX_ROWS = 200;
+const callAcmeLog = rpc.declare({
+	object: 'luci.caddy',
+	method: 'acme_log',
+	expect: { '': {} }
+});
+
+const UI_BUILD = 'UI build 2026-12-04.1';
+const MAX_ROWS = 50;
 
 function fmtTime(ts) {
 	const d = new Date(ts * 1000);
@@ -88,13 +94,19 @@ return view.extend({
 		return { requests: requests, runtime: runtime, raw: raw };
 	},
 
+	acme: { log: '', path: '/tmp/caddy/acme-task.log', state: 'none', message: '' },
+
 	fetchLog() {
 		if (this.paused)
 			return;
-		return L.resolveDefault(callGetLog(), { log: '', path: '' }).then(res => {
-			if (res.path)
-				this.logPath = res.path;
-			this.data = this.parse(res.log || '');
+		return Promise.all([
+			L.resolveDefault(callGetLog(), { log: '', path: '' }),
+			L.resolveDefault(callAcmeLog(), {})
+		]).then(res => {
+			if (res[0].path)
+				this.logPath = res[0].path;
+			this.data = this.parse(res[0].log || '');
+			this.acme = res[1] || this.acme;
 			this.renderAll();
 		});
 	},
@@ -174,7 +186,7 @@ return view.extend({
 
 		/* 运行日志 + 非 JSON 原文 */
 		const runRows = [];
-		for (const o of this.data.runtime.slice(-MAX_ROWS)) {
+		for (const o of this.data.runtime.slice(-Math.max(0, MAX_ROWS - Math.min(MAX_ROWS, this.data.raw.length)))) {
 			runRows.push(E('div', { 'style': 'padding:2px 4px;font-size:0.9em;word-break:break-all' }, [
 				E('span', { 'style': 'color:#808080;white-space:nowrap' }, fmtTime(o.ts || 0) + '  '),
 				E('span', { 'style': 'color:%s;font-weight:bold;white-space:nowrap'.format(levelColor(o.level)) },
@@ -189,6 +201,30 @@ return view.extend({
 			runRows.push(E('em', { 'style': 'color:#808080' }, _('No log data.')));
 
 		dom.content(runEl, runRows);
+
+		/* acme.sh 日志（证书申请/续期状态与输出） */
+		const acmeEl = document.getElementById('log_acme');
+		const acmeInfo = document.getElementById('log_acme_info');
+		if (acmeEl && acmeInfo) {
+			const task = this.acme || { state: 'none' };
+			let stateText = '', color = '#808080';
+			if (task.state == 'pending') {
+				stateText = _('Pending…'); color = '#FF8C00';
+			} else if (task.state == 'failed') {
+				stateText = _('Failed: %s').format(task.message || ''); color = '#DC143C';
+			} else if (task.state == 'ok') {
+				stateText = _('Certificate issued successfully.'); color = '#2E8B57';
+			} else {
+				stateText = _('No log data.');
+			}
+			dom.content(acmeInfo, [
+				E('span', { 'style': 'font-weight:bold' }, _('Certificate task') + ': '),
+				E('span', { 'style': 'color:' + color }, stateText),
+				'  ',
+				E('span', { 'style': 'color:#808080' }, this.acme.path || '')
+			]);
+			acmeEl.textContent = (this.acme.log || '').trim();
+		}
 	},
 
 	render(data) {
@@ -244,7 +280,14 @@ return view.extend({
 				E('div', { 'style': 'overflow-x:auto' }, [ E('div', { 'id': 'log_requests' }, '') ]),
 
 				E('h3', {}, _('Runtime Log')),
-				E('div', { 'id': 'log_runtime', 'style': 'background:rgba(0,0,0,0.03);border-radius:4px;padding:6px' }, '')
+				E('div', { 'id': 'log_runtime', 'style': 'background:rgba(0,0,0,0.03);border-radius:4px;padding:6px' }, ''),
+
+				E('h3', {}, _('acme.sh Log')),
+				E('p', { 'id': 'log_acme_info', 'style': 'margin:4px 0' }, ''),
+				E('pre', {
+					'id': 'log_acme',
+					'style': 'background:rgba(0,0,0,0.03);border-radius:4px;padding:6px;white-space:pre-wrap;word-break:break-all;max-height:30em;overflow:auto;font-size:0.85em'
+				}, '')
 			]),
 
 			E('p', { 'style': 'text-align:right;color:#aaa;font-size:11px' }, UI_BUILD)

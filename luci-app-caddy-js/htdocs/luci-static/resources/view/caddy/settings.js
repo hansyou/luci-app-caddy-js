@@ -91,7 +91,7 @@ div.cbi-value-field .control-group .cbi-button {
 `;
 
 
-const UI_BUILD = 'UI build 2026-12-03.8';
+const UI_BUILD = 'UI build 2026-12-04.2';
 
 return view.extend({
 	map: null,
@@ -117,7 +117,11 @@ return view.extend({
 			return L.resolveDefault(callSaveConfig(), { success: false, error: 'RPC call failed' });
 		}).then(res => {
 			if (res && res.success) {
-				ui.addNotification(null, E('p', _('Configuration saved, validated and applied.')), 'info');
+				if (res.pending) {
+					ui.addNotification(null, E('p', _('Configuration saved. Certificate issuance in progress; it will be applied automatically once completed.')), 'info');
+				} else {
+					ui.addNotification(null, E('p', _('Configuration saved, validated and applied.')), 'info');
+				}
 				return L.resolveDefault(callGeneratedConfig(), { config: '' }).then(r => {
 					this.updateGenerated(r.config);
 				});
@@ -151,10 +155,49 @@ return view.extend({
 		o.rmempty = false;
 		o.default = o.disabled;
 
-		o = s.option(form.Flag, 'auto_cert', _('Automatic Certificate'),
-			_('Requires the domain to resolve to this device and ports 80/443 to be reachable.'));
+		o = s.option(form.Flag, 'auto_cert', _('Automatic Certificate'));
 		o.default = o.enabled;
 		o.rmempty = false;
+
+		o = s.option(form.ListValue, 'acme_method', _('Method'));
+		o.value('caddy', _('Default'));
+		o.value('dns', _('DNS (acme.sh)'));
+		o.default = 'caddy';
+		o.rmempty = false;
+		o.depends('auto_cert', '1');
+
+		o = s.option(form.DummyValue, '_hint_caddy');
+		o.depends('acme_method', 'caddy');
+		o.render = function() {
+			return E('div', { 'class': 'cbi-value-description' }, _('Requires the domain to resolve to this device and ports 80/443 to be reachable.'));
+		};
+
+		o = s.option(form.DummyValue, '_hint_dns');
+		o.depends('acme_method', 'dns');
+		o.render = function() {
+			return E('div', { 'class': 'cbi-value-description' }, _('No public ports needed. Only DNS provider API permission is required.'));
+		};
+
+		o = s.option(form.ListValue, 'acme_ca', _('Certificate Authority'));
+		o.value('zerossl', 'ZeroSSL');
+		o.value('letsencrypt', "Let's Encrypt");
+		o.default = 'zerossl';
+		o.rmempty = false;
+		o.depends('acme_method', 'dns');
+
+		o = s.option(form.Value, 'acme_base_domain', _('Wildcard Base Domain'));
+		o.placeholder = 'example.com';
+		o.rmempty = false;
+		o.depends('acme_method', 'dns');
+
+		o = s.option(form.Value, 'acme_token', _('Cloudflare API Token'));
+		o.password = true;
+		o.rmempty = false;
+		o.depends('acme_method', 'dns');
+
+		o = s.option(form.Value, 'acme_email', _('Account Email'));
+		o.rmempty = false;
+		o.depends('acme_method', 'dns');
 
 		o = s.option(form.Value, 'tls_cert', _('Certificate File Path'));
 		o.depends('auto_cert', '0');
@@ -172,6 +215,9 @@ return view.extend({
 		o = s.option(form.Flag, 'log', _('Enable Log'));
 		o.default = o.enabled;
 		o.rmempty = false;
+
+		o = s.option(form.Value, 'proxy', _('Download proxy (optional)'));
+		o.placeholder = 'http://192.168.1.2:7890';
 
 		s = m.section(form.TypedSection);
 		s.anonymous = true;

@@ -113,7 +113,7 @@ const TABLE_CSS = `
 `;
 
 
-const UI_BUILD = 'UI build 2026-12-03.1';
+const UI_BUILD = 'UI build 2026-12-04.2';
 
 return view.extend({
 	map: null,
@@ -128,7 +128,11 @@ return view.extend({
 			return L.resolveDefault(callSaveConfig(), { success: false, error: 'RPC call failed' });
 		}).then(res => {
 			if (res && res.success) {
-				ui.addNotification(null, E('p', _('Configuration saved, validated and applied.')), 'info');
+				if (res.pending) {
+					ui.addNotification(null, E('p', _('Configuration saved. Certificate issuance in progress; it will be applied automatically once completed.')), 'info');
+				} else {
+					ui.addNotification(null, E('p', _('Configuration saved, validated and applied.')), 'info');
+				}
 				return;
 			}
 

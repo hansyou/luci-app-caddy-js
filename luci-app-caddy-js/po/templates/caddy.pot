@@ -1,8 +1,24 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\n"
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Account Email"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "acme.sh Log"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "acme.sh Management"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "All"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Are you sure you want to install or update acme.sh?"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -39,7 +55,28 @@ msgid "Cancel"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Certificate Authority"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Certificate File Path"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Certificate issued successfully."
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Certificate task"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Certificates"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Check for Updates"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
@@ -47,8 +84,17 @@ msgid "Clear Log"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Cloudflare API Token"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Configuration saved, validated and applied."
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration saved. Certificate issuance in progress; it will be applied automatically once completed."
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
@@ -65,11 +111,23 @@ msgid "Current Version"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Default"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Default Root Directory"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Dependencies"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Directory Browsing"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "DNS (acme.sh)"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
@@ -82,6 +140,10 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Domain"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Download proxy (optional)"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -118,6 +180,10 @@ msgid "Errors only (4xx/5xx)"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Expires"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Failed to fetch"
 msgstr ""
 
@@ -128,6 +194,11 @@ msgstr ""
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Failed to save configuration: "
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed: %s"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
@@ -143,11 +214,23 @@ msgid "Host"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Install / Update (Official)"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Install failed: %s"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Installed successfully."
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Installing…"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Latest"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -171,6 +254,7 @@ msgid "Memory"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Method"
 msgstr ""
 
@@ -182,12 +266,24 @@ msgstr ""
 msgid "No log data."
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "No public ports needed. Only DNS provider API permission is required."
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Not installed"
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "NOT RUNNING"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "One-click Upgrade"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Operation failed: %s"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
@@ -200,6 +296,11 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Pause Refresh"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Pending…"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
@@ -216,6 +317,18 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Refresh"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Renew Now"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Renewal completed."
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Request certificate renewal now? The CA rate limit may apply if renewed frequently."
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
@@ -300,6 +413,10 @@ msgstr ""
 msgid "The service will be interrupted briefly during the upgrade."
 msgstr ""
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The uploaded acme.sh (release tarball or single script) will be installed to /etc/caddy/acme."
+msgstr ""
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Time"
 msgstr ""
@@ -326,6 +443,10 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Upgrading…"
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload acme.sh"
 msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
@@ -362,4 +483,8 @@ msgstr ""
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "View the original file in the terminal if you need the full content."
+msgstr ""
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Wildcard Base Domain"
 msgstr ""
