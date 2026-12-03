@@ -9,7 +9,7 @@ PKG_NAME:=luci-app-caddy-js
 
 LUCI_TITLE:=LuCI support for caddy
 LUCI_PKGARCH:=all
-LUCI_DEPENDS:=+rpcd-mod-ucode +ucode +ucode-mod-fs +ucode-mod-uci
+LUCI_DEPENDS:=+rpcd-mod-ucode +ucode +ucode-mod-fs +ucode-mod-uci +curl +openssl-util
 PKG_VERSION:=1.0
 PKG_RELEASE:=3
 

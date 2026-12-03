@@ -20,6 +20,7 @@
 | D3 | 统一配置存储 | **UCI (`/etc/config/caddy`) 为唯一事实来源**，Caddyfile 完全由生成器产出。提供快捷的反代条目配置面板 |
 | D4 | 热加载暂缓 | **不做 Admin API 热加载**（`caddy reload`），沿用传统 `/etc/init.d/caddy reload`（stop + start）。因此 `admin off` 保持默认关闭，无需开放 2019 端口。热加载列为远期可选项 |
 | D5 | 小优化可做 | RPC 层加固、配置正确性检测、状态采集改进——照做（见 §6、§7） |
+| D6 | 自动证书 acme.sh | 自动证书走 **acme.sh DNS-01**（官方二进制无 DNS 插件，家庭宽带无公网 80/443）；**仅通配证书**（用户填基础域，一张 `*.域 + 域` 覆盖全部站点）；P1 仅 Cloudflare（API Token 单字段）；CA 默认 **ZeroSSL**、可选 Let's Encrypt；证书落 `/etc/caddy/certs/{基础域}.crt(fullchain)/.key`，acme.sh 装 `/etc/caddy/acme`。详细设计见 §11 |
 
 推论（由 D1/D4 派生，实施时遵循）：
 
@@ -67,6 +68,21 @@ config caddy 'main'                    # 全局段
     option bin_dir '/usr/bin/caddy'
     option version ''                  # 当前已安装版本（升级时写入）
     option auto_cert '1'               # 单开关：1 = ACME 自动证书（80/443）；0 = 自定义证书模式（生成 auto_https off、站点走 listen_port + custom-cert，tls_cert/tls_key 必填）
+    option acme_method 'caddy'          # 自动证书方法：caddy = 自带 ACME；dns = acme.sh DNS-01
+    option acme_ca 'zerossl'            # acme.sh 用：zerossl | letsencrypt
+    option acme_base_domain ''          # acme.sh 用：通配基础域
+    option dns_provider 'cf'            # DNS 服务商：cf | ali | tencent | aws | gd
+    option acme_token ''                # cf：Cloudflare API Token
+    option acme_ali_key ''              # ali：AccessKey ID
+    option acme_ali_secret ''           # ali：AccessKey Secret
+    option acme_tencent_id ''           # tencent：SecretId
+    option acme_tencent_key ''          # tencent：SecretKey
+    option acme_aws_id ''               # aws：Access Key ID
+    option acme_aws_key ''              # aws：Access Key Secret
+    option acme_gd_key ''               # gd：API Key
+    option acme_gd_secret ''            # gd：API Secret
+    option acme_email ''                # acme.sh 用：ACME 账户邮箱
+    option proxy ''                     # 下载代理（可选，如 http://192.168.1.2:7890）；留空纯直连
     option tls_cert ''                 # 自定义证书路径（PEM）
     option tls_key ''                  # 自定义私钥路径（PEM）
 
@@ -143,11 +159,17 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
 | `get_status` | 运行状态/版本/uptime/CPU/内存 | CPU/内存改读 `/proc/<pid>/stat`、`/proc/<pid>/status`，弃用 `top\|grep`；CPU 为运行时长内的均值占用 |
 | `get_log` / `clear_log` | 日志读取/清空 | `get_log` 返回尾部 300KB（`tail -c`）+ `path` 字段；前端负责结构化展示（请求日志表格 + 运行日志，兼容 2.11 嵌套 `request.*` 与旧扁平格式） |
 | `validate` | 重新生成临时文件并执行校验 | 不落盘、不生效，排障/预检用 |
-| `save_config` | 执行 §5 完整事务 | 前端唯一保存入口 |
+| `save_config` | 执行 §5 完整事务 | 前端唯一保存入口；DNS 模式证书未就绪时改为：提交 UCI → 后台申请 → 成功后自动生效（返回 `pending: true`） |
 | `get_latest_version` | GitHub `releases/latest` | 结果本地缓存 24h（缓存文件内含时间戳）；超时/失败返回"获取失败"，不阻塞页面 |
 | `upgrade_binary` | 下载并替换新版二进制 | 无参数，始终升级到最新版；见 §7 |
 | `install_binary` | 安装前端上传的自定义二进制 | 消费 `/tmp/caddy/caddy-upload`（前端 256KB 分块 base64 上传）；与 `upgrade_binary` 共用 `activate_binary`（校验 → 原子替换 → 失败回滚 → 记录版本 → reload） |
 | `get_generated_config` | 只读展示生成结果 | 排障用，设置页底部展示 |
+| `acme_status` | acme.sh 版本/依赖(curl,openssl)/证书列表 | 证书信息用 `openssl x509` 解析自 `/etc/caddy/certs/*.crt` |
+| `acme_latest_version` | acme.sh 最新版本 | GitHub releases，24h 缓存 |
+| `acme_issue` | 申请通配证书（issue + install-cert） | DNS-01 via Cloudflare；fullchain 落 `/etc/caddy/certs/{基础域}.crt`，注册续期 reloadcmd |
+| `acme_renew` | 立即续期 | `acme.sh --renew` |
+| `acme_install` | 安装/更新 acme.sh | 优先消费 `/tmp/caddy/acme-upload`（前端上传），否则下载官方 release；归档 cp 覆盖以保留账户/域名状态 |
+| `acme_log` | 任务日志（尾部 100KB）+ 任务状态 | `/tmp/caddy/acme-task.log`；日志页「acme.sh 日志」区块展示 |
 
 加固要求（D5，已落实）：
 - 所有 shell 拼接的路径/参数一律经 `sq()` 单引号转义后由 `popen` 执行（`run(argv)` 统一入口）；未校验的 UCI 值绝不裸拼命令。注：不使用 `popen` 数组、`mkdtemp` 等较新特性，保证对较早 ucode 运行时的兼容。
@@ -217,3 +239,81 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
 - 每次代码改动后同步更新 `README.md` 与本文件对应章节。
 - 包管理：本项目为 OpenWrt make 体系，不涉及 pnpm/uv。
 - 新增用户可见文案必须补 `po/templates/caddy.pot` 及 zh_Hans/zh_Hant/ja/ko。
+
+## 11. 自动证书（acme.sh DNS-01）—— ✅ P1 已实现
+
+> 状态：**P1 已实现并部署**。v2 调整（用户反馈）：**取消「申请证书」按钮，改为保存时自动申请**——保存 → 提交 UCI → 后台任务申请证书（防重复并发）→ 成功后自动生成配置+重启；失败则状态页显示"证书任务：失败"，配置不生效。申请为后台异步任务（写 `/tmp/caddy/acme-task.status`），根治同步 RPC 超时问题。下载代理改为 UCI `proxy` 可选项，**代码不再硬编码任何代理地址**。v3（用户拍板）：**日志页新增「acme.sh 日志」区块**展示任务状态+完整输出（申请/续期状态由此可查），cron 续期输出改写入同一日志（失败不再静默）、任务启动即 truncate 日志；请求/运行日志显示条数 200→50；**失败纯手动重试**（改配置再保存触发），不做自动重试（防 CA 频率限制）。
+
+### 11.1 目标与约束
+
+- 家庭宽带普遍无公网 80/443 → Caddy 自带 ACME（HTTP/ALPN 验证）不可用；官方二进制无 DNS 插件（D1）→ 用 **acme.sh 做 DNS-01 验证**签发，产出证书文件供 Caddy `tls` 引用。
+- **只做通配证书**：用户填基础域，申请 `*.基础域 + 基础域` 一张证书覆盖全部站点（一般用户够用；高级需求不服务）。
+- **服务商**（v4 扩充）：Cloudflare（`dns_cf`/CF_Token）、阿里云（`dns_ali`/Ali_Key+Ali_Secret）、腾讯云（`dns_tencent`/Tencent_SecretId+SecretKey）、AWS Route 53（`dns_aws`）、GoDaddy（`dns_gd`）。UI 按服务商联动显示对应凭据字段（`acme_provider()` 表驱动）；更多服务商按需追加（华为云等因认证复杂暂不收）。
+- **CA 默认 ZeroSSL**（与 acme.sh 默认一致），可选 Let's Encrypt（`--server zerossl|letsencrypt` 切换）。
+
+### 11.2 证书流（acme.sh 两步走）
+
+```
+设置页：基础域 + CA + CF Token + 注册邮箱 →「申请证书」
+  → acme.sh --issue --dns dns_cf -d *.域 -d 域 --server <CA> --home /etc/caddy/acme
+  → acme.sh --install-cert -d 域
+        --fullchain-file /etc/caddy/certs/{基础域}.crt   ← 必须 fullchain（含中间证书）
+        --key-file      /etc/caddy/certs/{基础域}.key
+        --reloadcmd     "/etc/init.d/caddy reload"       ← 续期落位后自动重载
+crond 每日 acme.sh --cron --home /etc/caddy/acme → 自动续期（路径与 reloadcmd 由 install-cert 承接）
+```
+
+要点：
+- `.crt` 装 **fullchain**（LE/ZeroSSL 均需中间证书，只放叶子浏览器报错）。
+- 续期完全由 acme.sh 承接（install-cert 注册的路径 + reloadcmd），插件不写续期逻辑。
+- 凭据 UCI 明文存储（本地设备）；acme.sh 的 domain.conf 亦存明文，属工具自身行为。
+
+### 11.3 UCI 新增字段（main 段，待实施）
+
+```uci
+    option acme_method 'caddy'      # caddy = Caddy 自带 ACME（默认，现状）；dns = acme.sh DNS-01
+    option acme_ca 'zerossl'        # zerossl | letsencrypt（acme_method=dns 时生效）
+    option acme_base_domain ''      # 通配基础域，如 550293.xyz
+    option acme_token ''            # Cloudflare API Token
+    option acme_email ''            # ACME 账户邮箱
+```
+
+### 11.4 生成器行为
+
+- `auto_cert=1 + acme_method=dns` → 与自定义证书模式同款输出：`auto_https off` + `(custom-cert)` 片段引用 `/etc/caddy/certs/{基础域}.crt/.key`，站点规则不变。
+- **证书文件不存在 → 生成器报错**，保存事务拦截并提示"先申请证书"（复用 §5 校验闸门）。
+- `acme_method=caddy`（默认）→ 现状行为不变。
+
+### 11.5 RPC（待实施，注册进 acl.d）
+
+| 方法 | 用途 |
+|------|------|
+| `acme_status` | acme.sh 版本 / 依赖检测（curl、openssl）/ 证书列表（`openssl x509` 解析 `/etc/caddy/certs/*.crt`） |
+| `acme_latest_version` | 最新版本检测（24h 缓存；实施时补充） |
+| `acme_issue` | 同步申请：issue → install-cert，错误透传前端 |
+| `acme_renew` | 立即续期 |
+| `acme_install` | 上传的 acme.sh 落位（`/etc/caddy/acme`，chmod +x） |
+
+上传复用现有 cgi-upload 模式（`/tmp/caddy/acme-upload`），与二进制上传同款 UI。
+
+### 11.6 状态页「acme.sh 管理」模块
+
+- **版本行**：当前 / 最新版本、检查更新、**上传安装**（同 caddy 二进制管理的交互）。
+- **依赖状态**：curl / openssl 缺失红色提示（包依赖声明 `+curl +openssl-util`）。
+- **证书状态**：域名 / 到期时间 / 状态 + 「立即续期」按钮。
+
+### 11.7 依赖与 cron
+
+- Makefile `LUCI_DEPENDS` 追加 `+curl +openssl-util`。
+- crontab（uci-defaults 写入并确保 crond 启用）：
+  `0 0 * * * /etc/caddy/acme/acme.sh --cron --home /etc/caddy/acme >/dev/null 2>&1`
+
+### 11.8 设置页提示联动
+
+- 方法=默认：现有提示（需本机域名解析且 80/443 可被访问）。
+- 方法=DNS：改为"无需公网端口，仅需 DNS 服务商 API 权限"。
+
+### 11.9 实施阶段
+
+- **P1**：上述全量闭环（设置页方法选择 → 申请 → 生成器引用 → crond 续期 → 状态页管理）。
+- **P2（备选）**：更多 DNS 服务商、自定义 env 透传、按站点单域名证书、申请日志/失败重试、staging 测试模式。

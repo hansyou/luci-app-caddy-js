@@ -18,7 +18,7 @@
 
 'use strict';
 
-import { popen, writefile } from 'fs';
+import { popen, stat, writefile } from 'fs';
 import { cursor } from 'uci';
 
 const CH_PORT = '0123456789';
@@ -119,7 +119,7 @@ function render_site(s, st) {
 	push(lines, '# ========== 站点：' + label + ' ==========');
 	push(lines, addr + ' {');
 	push(lines, '\timport common');
-	if (tls_on && domain != '' && !st.auto_cert)
+	if (tls_on && domain != '' && st.cert != null)
 		push(lines, '\timport custom-cert');
 
 	/* Basic Auth（密码现场 hash，不落盘明文） */
@@ -164,20 +164,34 @@ function render(ctx) {
 		bin: opt(ctx, 'bin_dir', '/usr/bin/caddy'),
 		auto_cert: is_on(opt(ctx, 'auto_cert', '1')),
 		tls_cert: opt(ctx, 'tls_cert', ''),
-		tls_key: opt(ctx, 'tls_key', '')
+		tls_key: opt(ctx, 'tls_key', ''),
+		acme_method: opt(ctx, 'acme_method', 'caddy'),
+		acme_base_domain: opt(ctx, 'acme_base_domain', '')
 	};
 
 	check(st.data_dir, CH_PATH, 'data_dir');
 	check(st.log_dir, CH_PATH, 'log_dir');
 	check(st.bin, CH_PATH, 'bin_dir');
 
-	/* 自动证书关闭时强制自定义证书路径 */
+	/* 证书来源：custom = 手动路径；dns = acme.sh 通配证书；caddy = 自动 HTTPS（无证书文件） */
+	let cert = null;
 	if (!st.auto_cert) {
 		if (st.tls_cert == '' || st.tls_key == '')
 			fail('「自动证书」已关闭：必须填写证书文件路径与私钥文件路径');
 		check(st.tls_cert, CH_PATH, 'tls_cert');
 		check(st.tls_key, CH_PATH, 'tls_key');
+		cert = { crt: st.tls_cert, key: st.tls_key };
+	} else if (st.acme_method == 'dns') {
+		if (st.acme_base_domain == '')
+			fail('acme.sh DNS 模式：必须填写通配基础域');
+		check(st.acme_base_domain, CH_DOMAIN, 'acme_base_domain');
+		let crt = '/etc/caddy/certs/' + st.acme_base_domain + '.crt';
+		let key = '/etc/caddy/certs/' + st.acme_base_domain + '.key';
+		if (stat(crt) == null || stat(key) == null)
+			fail('acme.sh 证书不存在（' + crt + '），请先在设置页「申请证书」');
+		cert = { crt: crt, key: key };
 	}
+	st.cert = cert;
 
 	let out = [];
 
@@ -185,7 +199,7 @@ function render(ctx) {
 	push(out, '# ========== 全局配置 ==========');
 	push(out, '{');
 	push(out, '\tadmin off');
-	if (!st.auto_cert)
+	if (cert != null)
 		push(out, '\tauto_https off');
 	push(out, '}');
 	push(out, '');
@@ -213,10 +227,10 @@ function render(ctx) {
 	push(out, '');
 
 	/* 证书片段 */
-	if (!st.auto_cert) {
+	if (cert != null) {
 		push(out, '# ========== 证书片段 ==========');
 		push(out, '(custom-cert) {');
-		push(out, '\ttls ' + st.tls_cert + ' ' + st.tls_key);
+		push(out, '\ttls ' + cert.crt + ' ' + cert.key);
 		push(out, '}');
 		push(out, '');
 	}

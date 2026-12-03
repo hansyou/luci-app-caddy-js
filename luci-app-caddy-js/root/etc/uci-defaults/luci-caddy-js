@@ -10,6 +10,13 @@ while uci -q delete ucitrack.@caddy[0]; do :; done
 chmod 755 /etc/init.d/caddy
 chmod 755 /usr/share/rpcd/ucode/luci.caddy
 
+# acme.sh 自动续期：每日 03:00（幂等写入）
+CRON_LINE='0 3 * * * /etc/caddy/acme/acme.sh --cron --home /etc/caddy/acme >> /tmp/caddy/acme-task.log 2>&1 # luci-app-caddy-js-acme'
+touch /etc/crontabs/root
+grep -q 'luci-app-caddy-js-acme' /etc/crontabs/root || echo "$CRON_LINE" >> /etc/crontabs/root
+/etc/init.d/cron enable >/dev/null 2>&1
+/etc/init.d/cron restart >/dev/null 2>&1
+
 # 确定旧配置来源（以旧 schema 特征字段 port/cmd 为标记）：
 #   live       - 升级后旧 schema 仍在 /etc/config/caddy（opkg 按 conffile 保留）
 #   备份文件    - /etc/config/caddy 被升级覆盖时，由 preinst 备份或 opkg 的

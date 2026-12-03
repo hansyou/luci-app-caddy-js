@@ -11,9 +11,53 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Access Key ID"
+msgstr "Access Key ID"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Access Key Secret"
+msgstr "Access Key Secret"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "AccessKey ID"
+msgstr "AccessKey ID"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "AccessKey Secret"
+msgstr "AccessKey Secret"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Account Email"
+msgstr "帳戶電子郵件"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "acme.sh Log"
+msgstr "acme.sh 日誌"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "acme.sh Management"
+msgstr "acme.sh 管理"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Aliyun"
+msgstr "阿里雲"
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "All"
 msgstr "全部"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "API Key"
+msgstr "API Key"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "API Secret"
+msgstr "API Secret"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Are you sure you want to install or update acme.sh?"
+msgstr "確認安裝或更新 acme.sh？"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Are you sure you want to upgrade the Caddy binary to the latest official release?"
@@ -49,17 +93,47 @@ msgid "Cancel"
 msgstr "取消"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Certificate Authority"
+msgstr "憑證簽發機構"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Certificate File Path"
 msgstr "憑證檔案路徑"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Certificate issued successfully."
+msgstr "憑證申請成功。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Certificate task"
+msgstr "憑證任務"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Certificates"
+msgstr "憑證"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Check for Updates"
+msgstr "檢查更新"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Clear Log"
 msgstr "清除日誌"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Cloudflare API Token"
+msgstr "Cloudflare API Token"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Configuration saved, validated and applied."
 msgstr "設定已儲存、驗證並套用。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration saved. Certificate issuance in progress; it will be applied automatically once completed."
+msgstr "設定已儲存。憑證申請中，完成後自動生效。"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
@@ -75,12 +149,28 @@ msgid "Current Version"
 msgstr "目前版本"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Default"
+msgstr "預設"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Default Root Directory"
 msgstr "預設根目錄"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Dependencies"
+msgstr "依賴"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Directory Browsing"
 msgstr "目錄瀏覽"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "DNS (acme.sh)"
+msgstr "DNS（acme.sh）"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "DNS Provider"
+msgstr "DNS 服務商"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Document Root"
@@ -93,6 +183,10 @@ msgstr "文件"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Domain"
 msgstr "網域名稱"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Download proxy (optional)"
+msgstr "下載代理（可選）"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Downloading and verifying the new binary. This may take a few minutes, please wait…"
@@ -128,6 +222,10 @@ msgid "Errors only (4xx/5xx)"
 msgstr "僅錯誤（4xx/5xx）"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Expires"
+msgstr "到期時間"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Failed to fetch"
 msgstr "取得失敗"
 
@@ -139,6 +237,11 @@ msgstr "重新啟動服務失敗："
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Failed to save configuration: "
 msgstr "儲存設定失敗："
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed: %s"
+msgstr "失敗：%s"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Fallback root directory for static sites without their own root path."
@@ -153,12 +256,24 @@ msgid "Host"
 msgstr "網域名稱"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Install / Update (Official)"
+msgstr "安裝 / 更新（官方）"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Install failed: %s"
 msgstr "安裝失敗：%s"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Installed successfully."
+msgstr "安裝成功。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Installing…"
 msgstr "安裝中……"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Latest"
+msgstr "最新"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Latest Version"
@@ -181,6 +296,7 @@ msgid "Memory"
 msgstr "記憶體"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Method"
 msgstr "方法"
 
@@ -192,6 +308,14 @@ msgstr "發現新版本"
 msgid "No log data."
 msgstr "暫無日誌資料。"
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "No public ports needed. Only DNS provider API permission is required."
+msgstr "無需公網連接埠，僅需 DNS 服務商 API 權限。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Not installed"
+msgstr "未安裝"
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "NOT RUNNING"
 msgstr "未執行"
@@ -199,6 +323,10 @@ msgstr "未執行"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "One-click Upgrade"
 msgstr "一鍵升級"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Operation failed: %s"
+msgstr "操作失敗：%s"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Password"
@@ -211,6 +339,11 @@ msgstr "路徑"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Pause Refresh"
 msgstr "暫停刷新"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Pending…"
+msgstr "處理中……"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Port"
@@ -227,6 +360,18 @@ msgstr "專案網址"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Refresh"
 msgstr "重新整理"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Renew Now"
+msgstr "立即續期"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Renewal completed."
+msgstr "續期完成。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Request certificate renewal now? The CA rate limit may apply if renewed frequently."
+msgstr "現在請求續期憑證嗎？頻繁續期可能觸發簽發機構頻率限制。"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Requests"
@@ -260,6 +405,14 @@ msgstr "執行日誌"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Search (host / IP / path)"
 msgstr "搜尋（網域 / IP / 路徑）"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "SecretId"
+msgstr "SecretId"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "SecretKey"
+msgstr "SecretKey"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Service"
@@ -302,6 +455,10 @@ msgstr "狀態已重新整理。"
 msgid "Success only (2xx)"
 msgstr "僅成功（2xx）"
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Tencent Cloud"
+msgstr "騰訊雲"
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "The binary is verified and atomically replaced after upload. The service will be restarted."
 msgstr "上傳完成後將驗證並原子替換目前二進位檔案，服務會重新啟動。"
@@ -309,6 +466,10 @@ msgstr "上傳完成後將驗證並原子替換目前二進位檔案，服務會
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "The service will be interrupted briefly during the upgrade."
 msgstr "升級過程中服務會短暫中斷。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The uploaded acme.sh (release tarball or single script) will be installed to /etc/caddy/acme."
+msgstr "上傳的 acme.sh（發行包或單腳本）將安裝到 /etc/caddy/acme。"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Time"
@@ -337,6 +498,10 @@ msgstr "升級成功。"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Upgrading…"
 msgstr "正在升級……"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload acme.sh"
+msgstr "上傳 acme.sh"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Upload Binary"
@@ -373,3 +538,7 @@ msgstr "版本管理"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "View the original file in the terminal if you need the full content."
 msgstr "如需完整內容，請在終端機查看原始檔案。"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Wildcard Base Domain"
+msgstr "通配基礎域"

@@ -21,6 +21,12 @@
 					"get_latest_version",
 					"upgrade_binary",
 					"install_binary",
+					"acme_status",
+					"acme_latest_version",
+					"acme_issue",
+					"acme_renew",
+					"acme_log",
+					"acme_install",
 					"get_generated_config"
 				]
 			},

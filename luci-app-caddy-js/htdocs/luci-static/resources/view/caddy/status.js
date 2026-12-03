@@ -1,4 +1,5 @@
 'use strict';
+'require dom';
 'require fs';
 'require poll';
 'require request';
@@ -33,6 +34,33 @@ const callInstallBinary = rpc.declare({
 	expect: { '': {} }
 });
 
+const callAcmeStatus = rpc.declare({
+	object: 'luci.caddy',
+	method: 'acme_status',
+	expect: { '': {} }
+});
+
+const callAcmeLatest = rpc.declare({
+	object: 'luci.caddy',
+	method: 'acme_latest_version',
+	timeout: 30000,
+	expect: { '': {} }
+});
+
+const callAcmeInstall = rpc.declare({
+	object: 'luci.caddy',
+	method: 'acme_install',
+	timeout: 120000,
+	expect: { '': {} }
+});
+
+const callAcmeRenew = rpc.declare({
+	object: 'luci.caddy',
+	method: 'acme_renew',
+	timeout: 180000,
+	expect: { '': {} }
+});
+
 function normalize(v) {
 	return (v || '').replace(/^v/, '');
 }
@@ -59,7 +87,7 @@ function renderStatus(st) {
 }
 
 
-const UI_BUILD = 'UI build 2026-12-03.1';
+const UI_BUILD = 'UI build 2026-12-04.2';
 
 return view.extend({
 	statusData: {},
@@ -68,8 +96,170 @@ return view.extend({
 	load() {
 		return Promise.all([
 			L.resolveDefault(callCaddyStatus(), {}),
-			L.resolveDefault(callLatestVersion(), {})
+			L.resolveDefault(callLatestVersion(), {}),
+			L.resolveDefault(callAcmeStatus(), {}),
+			L.resolveDefault(callAcmeLatest(), {})
 		]);
+	},
+
+	acme: {},
+	acmeLatest: '',
+
+	refreshAcme() {
+		return Promise.all([
+			L.resolveDefault(callAcmeStatus(), {}),
+			L.resolveDefault(callAcmeLatest(), {})
+		]).then(res => {
+			this.acme = res[0] || {};
+			this.acmeLatest = (res[1] && res[1].latest) || this.acmeLatest;
+			const el = document.getElementById('acme_info');
+			if (el)
+				dom.content(el, this.acmeNodes());
+		});
+	},
+
+	acmeNodes() {
+		const a = this.acme || {};
+		const nodes = [];
+		nodes.push(E('p', { 'style': 'margin:4px 0' }, [
+			'acme.sh: ',
+			E('strong', {}, a.installed ? ('v' + (a.version || '?')) : _('Not installed')),
+			this.acmeLatest ? ('   ' + _('Latest') + ': v' + this.acmeLatest) : ''
+		]));
+		const d = a.deps || {};
+		nodes.push(E('p', { 'style': 'margin:4px 0' }, [
+			_('Dependencies') + ': ',
+			E('span', { 'style': d.curl ? 'color:#2E8B57' : 'color:#DC143C' }, 'curl ' + (d.curl ? '✓' : '✗')),
+			'  ',
+			E('span', { 'style': d.openssl ? 'color:#2E8B57' : 'color:#DC143C' }, 'openssl ' + (d.openssl ? '✓' : '✗'))
+		]));
+		const task = a.task || { state: 'none' };
+		if (task.state == 'pending') {
+			nodes.push(E('p', { 'style': 'margin:4px 0;color:#FF8C00' }, _('Certificate task') + ': ' + _('Pending…')));
+		} else if (task.state == 'failed') {
+			nodes.push(E('p', { 'style': 'margin:4px 0;color:#DC143C' }, _('Certificate task') + ': ' + _('Failed: %s').format(task.message || '')));
+		}
+		const certs = a.certs || [];
+		if (certs.length > 0) {
+			nodes.push(E('p', { 'style': 'margin:8px 0 2px' }, E('strong', {}, _('Certificates'))));
+			for (const c of certs) {
+				nodes.push(E('p', { 'style': 'margin:2px 0 2px 1em' }, [
+					E('strong', {}, c.domain || '-'),
+					'  ' + _('Expires') + ': ' + (c.expires || '-'),
+					'  ',
+					E('button', {
+						'class': 'cbi-button',
+						'click': ui.createHandlerFn(this, 'handleAcmeRenew')
+					}, _('Renew Now'))
+				]));
+			}
+		}
+		return nodes;
+	},
+
+	handleAcmeInstall() {
+		ui.showModal(_('acme.sh Management'), [
+			E('p', {}, _('Are you sure you want to install or update acme.sh?')),
+			E('div', { 'class': 'right' }, [
+				E('button', { 'class': 'cbi-button', 'click': ui.hideModal }, _('Cancel')),
+				' ',
+				E('button', { 'class': 'cbi-button cbi-button-positive', 'click': ui.createHandlerFn(this, 'doAcmeInstall') }, _('Install / Update (Official)'))
+			])
+		]);
+	},
+
+	doAcmeInstall() {
+		ui.showModal(_('Installing…'), [ E('p', {}, E('em', 'acme.sh')) ]);
+		return L.resolveDefault(callAcmeInstall(), { success: false, error: 'RPC error' }).then(res => {
+			ui.hideModal();
+			if (res && res.success)
+				ui.addNotification(null, E('p', _('Installed successfully.') + ' (v' + (res.version || '') + ')'), 'info');
+			else
+				ui.addNotification(null, E('p', _('Operation failed: %s').format((res && res.error) || '')), 'error');
+			return this.refreshAcme();
+		}).catch(err => {
+			ui.hideModal();
+			ui.addNotification(null, E('p', _('Operation failed: %s').format(err && err.message ? err.message : err)), 'error');
+		});
+	},
+
+	handleAcmeUpload() {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.onchange = () => {
+			const file = input.files[0];
+			if (!file)
+				return;
+			ui.showModal(_('Upload acme.sh'), [
+				E('p', {}, _('The uploaded acme.sh (release tarball or single script) will be installed to /etc/caddy/acme.')),
+				E('p', {}, E('em', '%s (%.1f MB)'.format(file.name, file.size / 1048576))),
+				E('div', { 'class': 'right' }, [
+					E('button', { 'class': 'cbi-button', 'click': ui.hideModal }, _('Cancel')),
+					' ',
+					E('button', { 'class': 'cbi-button cbi-button-positive', 'click': ui.createHandlerFn(this, 'doAcmeUpload', file) }, _('Upload acme.sh'))
+				])
+			]);
+		};
+		input.click();
+	},
+
+	doAcmeUpload(file) {
+		const progress = E('div', { 'class': 'cbi-progressbar', 'title': '0%' }, E('div', { 'style': 'width:0' }));
+		ui.showModal(_('Upload acme.sh'), [ progress ]);
+		const data = new FormData();
+		data.append('sessionid', rpc.getSessionID());
+		data.append('filename', '/tmp/caddy/acme-upload');
+		data.append('filedata', file);
+		return request.post('%s/cgi-upload'.format(L.env.cgi_base || ''), data, {
+			timeout: 0,
+			progress: (pev) => {
+				const p = (pev.total > 0) ? (pev.loaded / pev.total * 100) : 0;
+				progress.firstChild.style.width = '%.1f%%'.format(p);
+				progress.title = '%.1f%%'.format(p);
+			}
+		}).then(res => {
+			const reply = res.json();
+			if (reply && reply.failure)
+				throw new Error(reply.failure);
+			ui.showModal(_('Upload acme.sh'), [ E('p', {}, _('Installing…')) ]);
+			return L.resolveDefault(callAcmeInstall(), { success: false, error: 'RPC error' });
+		}).then(res => {
+			ui.hideModal();
+			if (res && res.success)
+				ui.addNotification(null, E('p', _('Installed successfully.') + ' (v' + (res.version || '') + ')'), 'info');
+			else
+				ui.addNotification(null, E('p', _('Operation failed: %s').format((res && res.error) || '')), 'error');
+			return this.refreshAcme();
+		}).catch(err => {
+			ui.hideModal();
+			ui.addNotification(null, E('p', _('Operation failed: %s').format(err && err.message ? err.message : err)), 'error');
+		});
+	},
+
+	handleAcmeRenew() {
+		ui.showModal(_('Renew Now'), [
+			E('p', {}, _('Request certificate renewal now? The CA rate limit may apply if renewed frequently.')),
+			E('div', { 'class': 'right' }, [
+				E('button', { 'class': 'cbi-button', 'click': ui.hideModal }, _('Cancel')),
+				' ',
+				E('button', { 'class': 'cbi-button cbi-button-positive', 'click': ui.createHandlerFn(this, 'doAcmeRenew') }, _('Renew Now'))
+			])
+		]);
+	},
+
+	doAcmeRenew() {
+		ui.showModal(_('Renew Now'), [ E('p', {}, E('em', 'acme.sh --renew')) ]);
+		return L.resolveDefault(callAcmeRenew(), { success: false, error: 'RPC error' }).then(res => {
+			ui.hideModal();
+			ui.addNotification(null, E('div', [
+				E('p', {}, (res && res.success) ? _('Renewal completed.') : _('Operation failed: %s').format((res && res.error) || '')),
+				E('pre', { 'style': 'white-space:pre-wrap;max-height:12em;overflow:auto' }, (res && res.output) || '')
+			]), (res && res.success) ? 'info' : 'error');
+			return this.refreshAcme();
+		}).catch(err => {
+			ui.hideModal();
+			ui.addNotification(null, E('p', _('Operation failed: %s').format(err && err.message ? err.message : err)), 'error');
+		});
 	},
 
 	pollStatus() {
@@ -99,6 +289,16 @@ return view.extend({
 			return this.pollStatus();
 		}).catch(err => {
 			ui.addNotification(null, E('p', _('Failed to restart service: ') + err.message), 'error');
+		});
+	},
+
+	handleAcmeCheck() {
+		return L.resolveDefault(callAcmeLatest(), {}).then(res => {
+			this.acmeLatest = (res && res.latest) || this.acmeLatest;
+			const el = document.getElementById('acme_info');
+			if (el)
+				dom.content(el, this.acmeNodes());
+			ui.addNotification(null, E('p', _('Status refreshed.')), 'info');
 		});
 	},
 
@@ -231,6 +431,8 @@ return view.extend({
 	render(data) {
 		this.statusData = data[0] || {};
 		this.latest = (data[1] && data[1].latest) || '';
+		this.acme = data[2] || {};
+		this.acmeLatest = (data[3] && data[3].latest) || '';
 
 		poll.add(L.bind(this.pollStatus, this));
 
@@ -254,6 +456,25 @@ return view.extend({
 						'class': 'cbi-button',
 						'click': ui.createHandlerFn(this, 'handleRefresh')
 					}, _('Refresh'))
+				])
+			]),
+
+			E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, _('acme.sh Management')),
+				E('div', { 'id': 'acme_info' }, this.acmeNodes()),
+				E('div', { 'style': 'margin-top:8px;display:flex;flex-wrap:wrap;gap:8px' }, [
+					E('button', {
+						'class': 'cbi-button cbi-button-positive',
+						'click': ui.createHandlerFn(this, 'handleAcmeInstall')
+					}, _('Install / Update (Official)')),
+					E('button', {
+						'class': 'cbi-button',
+						'click': ui.createHandlerFn(this, 'handleAcmeUpload')
+					}, _('Upload acme.sh')),
+					E('button', {
+						'class': 'cbi-button',
+						'click': ui.createHandlerFn(this, 'handleAcmeCheck')
+					}, _('Check for Updates'))
 				])
 			]),
 

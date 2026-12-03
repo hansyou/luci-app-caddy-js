@@ -11,9 +11,53 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Access Key ID"
+msgstr "Access Key ID"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Access Key Secret"
+msgstr "Access Key Secret"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "AccessKey ID"
+msgstr "AccessKey ID"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "AccessKey Secret"
+msgstr "AccessKey Secret"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Account Email"
+msgstr "계정 이메일"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "acme.sh Log"
+msgstr "acme.sh 로그"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "acme.sh Management"
+msgstr "acme.sh 관리"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Aliyun"
+msgstr "Alibaba Cloud"
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "All"
 msgstr "전체"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "API Key"
+msgstr "API Key"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "API Secret"
+msgstr "API Secret"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Are you sure you want to install or update acme.sh?"
+msgstr "acme.sh를 설치 또는 업데이트하시겠습니까?"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Are you sure you want to upgrade the Caddy binary to the latest official release?"
@@ -49,17 +93,47 @@ msgid "Cancel"
 msgstr "취소"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Certificate Authority"
+msgstr "인증 기관"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Certificate File Path"
 msgstr "인증서 파일 경로"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+msgid "Certificate issued successfully."
+msgstr "인증서가 발급되었습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Certificate task"
+msgstr "인증서 작업"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Certificates"
+msgstr "인증서"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Check for Updates"
+msgstr "업데이트 확인"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Clear Log"
 msgstr "로그 지우기"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Cloudflare API Token"
+msgstr "Cloudflare API Token"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Configuration saved, validated and applied."
 msgstr "설정이 저장되고 검증되어 적용되었습니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
+msgid "Configuration saved. Certificate issuance in progress; it will be applied automatically once completed."
+msgstr "구성이 저장되었습니다. 인증서 발급이 진행 중이며 완료되면 자동 적용됩니다."
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
@@ -75,12 +149,28 @@ msgid "Current Version"
 msgstr "현재 버전"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Default"
+msgstr "기본"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Default Root Directory"
 msgstr "기본 루트"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Dependencies"
+msgstr "의존성"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Directory Browsing"
 msgstr "디렉터리 탐색"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "DNS (acme.sh)"
+msgstr "DNS(acme.sh)"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "DNS Provider"
+msgstr "DNS 제공자"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Document Root"
@@ -93,6 +183,10 @@ msgstr "문서"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Domain"
 msgstr "도메인"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Download proxy (optional)"
+msgstr "다운로드 프록시(선택)"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Downloading and verifying the new binary. This may take a few minutes, please wait…"
@@ -128,6 +222,10 @@ msgid "Errors only (4xx/5xx)"
 msgstr "오류만 (4xx/5xx)"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Expires"
+msgstr "만료일"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Failed to fetch"
 msgstr "가져오기 실패"
 
@@ -139,6 +237,11 @@ msgstr "서비스 다시 시작 실패: "
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Failed to save configuration: "
 msgstr "설정 저장 실패: "
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Failed: %s"
+msgstr "실패: %s"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Fallback root directory for static sites without their own root path."
@@ -153,12 +256,24 @@ msgid "Host"
 msgstr "호스트"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Install / Update (Official)"
+msgstr "설치 / 업데이트(공식)"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Install failed: %s"
 msgstr "설치 실패: %s"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Installed successfully."
+msgstr "설치 완료."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Installing…"
 msgstr "설치 중…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Latest"
+msgstr "최신"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Latest Version"
@@ -181,6 +296,7 @@ msgid "Memory"
 msgstr "메모리"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
 msgid "Method"
 msgstr "메서드"
 
@@ -192,6 +308,14 @@ msgstr "새 버전 있음"
 msgid "No log data."
 msgstr "로그 데이터가 없습니다."
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "No public ports needed. Only DNS provider API permission is required."
+msgstr "공개 포트는 필요 없으며 DNS 제공자 API 권한만 있으면 됩니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Not installed"
+msgstr "미설치"
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "NOT RUNNING"
 msgstr "중지됨"
@@ -199,6 +323,10 @@ msgstr "중지됨"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "One-click Upgrade"
 msgstr "원클릭 업그레이드"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Operation failed: %s"
+msgstr "작업 실패: %s"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Password"
@@ -211,6 +339,11 @@ msgstr "경로"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Pause Refresh"
 msgstr "새로고침 일시정지"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Pending…"
+msgstr "처리 중…"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/sites.js
 msgid "Port"
@@ -227,6 +360,18 @@ msgstr "프로젝트 URL"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Refresh"
 msgstr "새로고침"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Renew Now"
+msgstr "지금 갱신"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Renewal completed."
+msgstr "갱신 완료."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Request certificate renewal now? The CA rate limit may apply if renewed frequently."
+msgstr "지금 인증서를 갱신하시겠습니까? 잦은 갱신은 CA 요청 한도에 도달할 수 있습니다."
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Requests"
@@ -260,6 +405,14 @@ msgstr "실행 로그"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Search (host / IP / path)"
 msgstr "검색 (호스트 / IP / 경로)"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "SecretId"
+msgstr "SecretId"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "SecretKey"
+msgstr "SecretKey"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Service"
@@ -302,6 +455,10 @@ msgstr "상태가 새로고침되었습니다."
 msgid "Success only (2xx)"
 msgstr "성공만 (2xx)"
 
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Tencent Cloud"
+msgstr "Tencent Cloud"
+
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "The binary is verified and atomically replaced after upload. The service will be restarted."
 msgstr "업로드 후 검증하고 현재 바이너리를 원자적으로 교체합니다. 서비스가 다시 시작됩니다."
@@ -309,6 +466,10 @@ msgstr "업로드 후 검증하고 현재 바이너리를 원자적으로 교체
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "The service will be interrupted briefly during the upgrade."
 msgstr "업그레이드 중 서비스가 일시적으로 중단됩니다."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "The uploaded acme.sh (release tarball or single script) will be installed to /etc/caddy/acme."
+msgstr "업로드한 acme.sh(릴리스 tarball 또는 단일 스크립트)는 /etc/caddy/acme에 설치됩니다."
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "Time"
@@ -337,6 +498,10 @@ msgstr "업그레이드가 완료되었습니다."
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Upgrading…"
 msgstr "업그레이드 중…"
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
+msgid "Upload acme.sh"
+msgstr "acme.sh 업로드"
 
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/status.js
 msgid "Upload Binary"
@@ -373,3 +538,7 @@ msgstr "버전 관리"
 #: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/logs.js
 msgid "View the original file in the terminal if you need the full content."
 msgstr "전체 내용이 필요한 경우 터미널에서 원본 파일을 확인하세요."
+
+#: applications/luci-app-caddy-js/htdocs/luci-static/resources/view/caddy/settings.js
+msgid "Wildcard Base Domain"
+msgstr "와일드카드 기본 도메인"
