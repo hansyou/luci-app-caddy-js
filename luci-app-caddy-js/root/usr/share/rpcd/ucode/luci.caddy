@@ -285,7 +285,7 @@ const ACME_UPLOAD = '/tmp/caddy/acme-upload';
 const ACME_CACHE = '/tmp/caddy/acme_latest';
 const ACME_API = 'https://api.github.com/repos/acmesh-official/acme.sh/releases/latest';
 const ACME_DL = 'https://github.com/acmesh-official/acme.sh/archive/refs/tags/';
-const CERT_DIR = '/etc/caddy/certs';
+const CERT_DIR = '/etc/caddy';
 
 function is_digits(t) {
 	if (t == '')
@@ -398,12 +398,6 @@ function acme_provider() {
 	return { dns: 'dns_cf', env: 'CF_Token=' + sq(t), missing: (t == '') ? 'Cloudflare API Token' : '' };
 }
 
-function acme_env() {
-	let proxy = uci_get('proxy', '');
-	if (proxy == '')
-		return '';
-	return 'http_proxy=' + sq(proxy) + ' https_proxy=' + sq(proxy) + ' ';
-}
 
 /* 后台申请任务：写状态文件，成功后重启（init.d 会重新生成+校验+启动） */
 const ACME_TASK_STATUS = '/tmp/caddy/acme-task.status';
@@ -423,16 +417,16 @@ function acme_task_status() {
 function acme_task(base, ca, email) {
 	let crt = CERT_DIR + '/' + base + '.crt';
 	let key = CERT_DIR + '/' + base + '.key';
-	let penv = acme_env();
 	let prov = acme_provider();
 	let script = [
 		'#!/bin/sh',
 		'echo pending > ' + sq(ACME_TASK_STATUS),
-		penv + prov.env + ' ' + sq(ACME_SH) +
+		'mkdir -p ' + sq(CERT_DIR),
+		prov.env + ' ' + sq(ACME_SH) +
 			' --issue --dns ' + prov.dns + ' -d ' + sq(base) + ' -d ' + sq('*.' + base) +
 			' --server ' + sq(ca) + ' --accountemail ' + sq(email) +
 			' --home ' + sq(ACME_HOME),
-		penv + sq(ACME_SH) + ' --install-cert -d ' + sq(base) +
+		sq(ACME_SH) + ' --install-cert -d ' + sq(base) +
 			' --home ' + sq(ACME_HOME) +
 			' --fullchain-file ' + sq(crt) + ' --key-file ' + sq(key) +
 			' --reloadcmd ' + sq('/etc/init.d/caddy reload'),
@@ -773,12 +767,11 @@ const methods = {
 				let crt = CERT_DIR + '/' + base + '.crt';
 				let key = CERT_DIR + '/' + base + '.key';
 
-				let penv = acme_env();
-				let issue = run_sh(penv + prov.env + ' ' + sq(ACME_SH) +
+				let issue = run_sh(prov.env + ' ' + sq(ACME_SH) +
 					' --issue --dns ' + prov.dns + ' -d ' + sq(base) + ' -d ' + sq('*.' + base) +
 					' --server ' + sq(ca) + ' --accountemail ' + sq(email) +
 					' --home ' + sq(ACME_HOME));
-				let inst = run_sh(penv + sq(ACME_SH) + ' --install-cert -d ' + sq(base) +
+				let inst = run_sh(sq(ACME_SH) + ' --install-cert -d ' + sq(base) +
 					' --home ' + sq(ACME_HOME) +
 					' --fullchain-file ' + sq(crt) + ' --key-file ' + sq(key) +
 					' --reloadcmd ' + sq('/etc/init.d/caddy reload'));
@@ -815,7 +808,7 @@ const methods = {
 					return { success: false, error: '未配置通配基础域' };
 				if (stat(ACME_SH) == null)
 					return { success: false, error: 'acme.sh 未安装' };
-				let r = run_sh(acme_env() + sq(ACME_SH) + ' --renew -d ' + sq(base) + ' --home ' + sq(ACME_HOME));
+				let r = run_sh(sq(ACME_SH) + ' --renew -d ' + sq(base) + ' --home ' + sq(ACME_HOME));
 				return { success: r.code == 0, output: trim(r.out) };
 			} catch (e) {
 				return { success: false, error: String(e) };

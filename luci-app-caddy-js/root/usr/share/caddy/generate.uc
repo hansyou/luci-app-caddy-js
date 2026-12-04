@@ -185,8 +185,8 @@ function render(ctx) {
 		if (st.acme_base_domain == '')
 			fail('acme.sh DNS 模式：必须填写通配基础域');
 		check(st.acme_base_domain, CH_DOMAIN, 'acme_base_domain');
-		let crt = '/etc/caddy/certs/' + st.acme_base_domain + '.crt';
-		let key = '/etc/caddy/certs/' + st.acme_base_domain + '.key';
+		let crt = '/etc/caddy/' + st.acme_base_domain + '.crt';
+		let key = '/etc/caddy/' + st.acme_base_domain + '.key';
 		if (stat(crt) == null || stat(key) == null)
 			fail('acme.sh 证书不存在（' + crt + '），请先在设置页「申请证书」');
 		cert = { crt: crt, key: key };

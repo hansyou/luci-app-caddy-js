@@ -20,7 +20,7 @@
 | D3 | 统一配置存储 | **UCI (`/etc/config/caddy`) 为唯一事实来源**，Caddyfile 完全由生成器产出。提供快捷的反代条目配置面板 |
 | D4 | 热加载暂缓 | **不做 Admin API 热加载**（`caddy reload`），沿用传统 `/etc/init.d/caddy reload`（stop + start）。因此 `admin off` 保持默认关闭，无需开放 2019 端口。热加载列为远期可选项 |
 | D5 | 小优化可做 | RPC 层加固、配置正确性检测、状态采集改进——照做（见 §6、§7） |
-| D6 | 自动证书 acme.sh | 自动证书走 **acme.sh DNS-01**（官方二进制无 DNS 插件，家庭宽带无公网 80/443）；**仅通配证书**（用户填基础域，一张 `*.域 + 域` 覆盖全部站点）；P1 仅 Cloudflare（API Token 单字段）；CA 默认 **ZeroSSL**、可选 Let's Encrypt；证书落 `/etc/caddy/certs/{基础域}.crt(fullchain)/.key`，acme.sh 装 `/etc/caddy/acme`。详细设计见 §11 |
+| D6 | 自动证书 acme.sh | 自动证书走 **acme.sh DNS-01**（官方二进制无 DNS 插件，家庭宽带无公网 80/443）；**仅通配证书**（用户填基础域，一张 `*.域 + 域` 覆盖全部站点）；P1 仅 Cloudflare（API Token 单字段）；CA 默认 **ZeroSSL**、可选 Let's Encrypt；证书落 `/etc/caddy/{基础域}.crt(fullchain)/.key`，acme.sh 装 `/etc/caddy/acme`。**证书直接落 `/etc/caddy/{基础域}.crt(fullchain)/.key`（不建 certs 子目录——子目录无人 mkdir 曾导致 install-cert 失败且不可恢复）**。详细设计见 §11 |
 
 推论（由 D1/D4 派生，实施时遵循）：
 
@@ -164,9 +164,9 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
 | `upgrade_binary` | 下载并替换新版二进制 | 无参数，始终升级到最新版；见 §7 |
 | `install_binary` | 安装前端上传的自定义二进制 | 消费 `/tmp/caddy/caddy-upload`（前端 256KB 分块 base64 上传）；与 `upgrade_binary` 共用 `activate_binary`（校验 → 原子替换 → 失败回滚 → 记录版本 → reload） |
 | `get_generated_config` | 只读展示生成结果 | 排障用，设置页底部展示 |
-| `acme_status` | acme.sh 版本/依赖(curl,openssl)/证书列表 | 证书信息用 `openssl x509` 解析自 `/etc/caddy/certs/*.crt` |
+| `acme_status` | acme.sh 版本/依赖(curl,openssl)/证书列表 | 证书信息用 `openssl x509` 解析自 `/etc/caddy/*.crt` |
 | `acme_latest_version` | acme.sh 最新版本 | GitHub releases，24h 缓存 |
-| `acme_issue` | 申请通配证书（issue + install-cert） | DNS-01 via Cloudflare；fullchain 落 `/etc/caddy/certs/{基础域}.crt`，注册续期 reloadcmd |
+| `acme_issue` | 申请通配证书（issue + install-cert） | DNS-01 via Cloudflare；fullchain 落 `/etc/caddy/{基础域}.crt`，注册续期 reloadcmd |
 | `acme_renew` | 立即续期 | `acme.sh --renew` |
 | `acme_install` | 安装/更新 acme.sh | 优先消费 `/tmp/caddy/acme-upload`（前端上传），否则下载官方 release；归档 cp 覆盖以保留账户/域名状态 |
 | `acme_log` | 任务日志（尾部 100KB）+ 任务状态 | `/tmp/caddy/acme-task.log`；日志页「acme.sh 日志」区块展示 |
@@ -257,8 +257,8 @@ config proxy_site 'blog'               # 每个站点一个匿名/named section
 设置页：基础域 + CA + CF Token + 注册邮箱 →「申请证书」
   → acme.sh --issue --dns dns_cf -d *.域 -d 域 --server <CA> --home /etc/caddy/acme
   → acme.sh --install-cert -d 域
-        --fullchain-file /etc/caddy/certs/{基础域}.crt   ← 必须 fullchain（含中间证书）
-        --key-file      /etc/caddy/certs/{基础域}.key
+        --fullchain-file /etc/caddy/{基础域}.crt   ← 必须 fullchain（含中间证书）
+        --key-file      /etc/caddy/{基础域}.key
         --reloadcmd     "/etc/init.d/caddy reload"       ← 续期落位后自动重载
 crond 每日 acme.sh --cron --home /etc/caddy/acme → 自动续期（路径与 reloadcmd 由 install-cert 承接）
 ```
@@ -267,6 +267,8 @@ crond 每日 acme.sh --cron --home /etc/caddy/acme → 自动续期（路径与 
 - `.crt` 装 **fullchain**（LE/ZeroSSL 均需中间证书，只放叶子浏览器报错）。
 - 续期完全由 acme.sh 承接（install-cert 注册的路径 + reloadcmd），插件不写续期逻辑。
 - 凭据 UCI 明文存储（本地设备）；acme.sh 的 domain.conf 亦存明文，属工具自身行为。
+- **代理不注入 acme.sh**（v5 教训）：实测代理环境变量会把 acme.sh 的出网带断（curl 7），而 ZeroSSL/Cloudflare API 在国内可直连；UCI `proxy` 仅用于插件自身的 GitHub 下载尝试（失败自动直连兜底）。**证书落 `/etc/caddy/` 直放，不建 certs 子目录**（子目录无人 mkdir 会导致 install-cert 静默失败留 0 字节残骸——v5 修复，任务内亦补 `mkdir -p` 兜底）。
+- **acme.sh 必须整包安装**（含 `dnsapi/`）：只装主脚本会出现 "Cannot find DNS API hook for: dns_cf" 并回退到手动 TXT 模式；`acme_install` 官方下载路径为整包解压（含 dnsapi），上传单脚本仅应急。
 
 ### 11.3 UCI 新增字段（main 段，待实施）
 
@@ -280,7 +282,7 @@ crond 每日 acme.sh --cron --home /etc/caddy/acme → 自动续期（路径与 
 
 ### 11.4 生成器行为
 
-- `auto_cert=1 + acme_method=dns` → 与自定义证书模式同款输出：`auto_https off` + `(custom-cert)` 片段引用 `/etc/caddy/certs/{基础域}.crt/.key`，站点规则不变。
+- `auto_cert=1 + acme_method=dns` → 与自定义证书模式同款输出：`auto_https off` + `(custom-cert)` 片段引用 `/etc/caddy/{基础域}.crt/.key`，站点规则不变。
 - **证书文件不存在 → 生成器报错**，保存事务拦截并提示"先申请证书"（复用 §5 校验闸门）。
 - `acme_method=caddy`（默认）→ 现状行为不变。
 
@@ -288,7 +290,7 @@ crond 每日 acme.sh --cron --home /etc/caddy/acme → 自动续期（路径与 
 
 | 方法 | 用途 |
 |------|------|
-| `acme_status` | acme.sh 版本 / 依赖检测（curl、openssl）/ 证书列表（`openssl x509` 解析 `/etc/caddy/certs/*.crt`） |
+| `acme_status` | acme.sh 版本 / 依赖检测（curl、openssl）/ 证书列表（`openssl x509` 解析 `/etc/caddy/*.crt`） |
 | `acme_latest_version` | 最新版本检测（24h 缓存；实施时补充） |
 | `acme_issue` | 同步申请：issue → install-cert，错误透传前端 |
 | `acme_renew` | 立即续期 |
